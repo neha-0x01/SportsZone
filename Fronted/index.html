@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportsZone | Latest Sports News & Live Scores</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header class="header">
+        <div class="logo">SPORTS<span>ZONE</span></div>
+
+        <nav class="navbar">
+            <a href="#" class="active">Home</a>
+            <a href="#cricket">Cricket</a>
+            <a href="#football">Football</a>
+            <a href="#news">Latest News</a>
+        </nav>
+
+        <div class="header-right">
+            <button class="search-btn" id="searchBtn">⌕</button>
+        </div>
+    </header>
+
+    <!-- Breaking News -->
+    <div class="breaking">
+        <span>BREAKING</span>
+        <p>Stay updated with the latest sports news and match updates.</p>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="category">TOP STORY</span>
+            <h1>Every Game Has a Story.<br>Stay Ahead of It.</h1>
+            <p>Your destination for sports news, match updates, scores and highlights.</p>
+            <a href="#news" class="hero-btn">Explore News →</a>
+        </div>
+    </section>
+
+    <!-- Live Scores -->
+    <section class="section" id="cricket">
+        <div class="section-heading">
+            <div>
+                <span class="small-title">MATCH CENTRE</span>
+                <h2>Match Updates</h2>
+            </div>
+            <span class="live-label">● LIVE & RECENT</span>
+        </div>
+
+        <div class="score-grid">
+            <div class="score-card">
+                <span class="sport-name">CRICKET</span>
+                <h3>India <span>vs</span> Australia</h3>
+                <div class="score">150/3 <small>(18.2 overs)</small></div>
+                <p>Demo score · Sample match data</p>
+            </div>
+
+            <div class="score-card" id="football">
+                <span class="sport-name">FOOTBALL</span>
+                <h3>Real Madrid <span>vs</span> Barcelona</h3>
+                <div class="score">2 - 1</div>
+                <p>Demo score · Sample match data</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Latest News -->
+    <section class="section" id="news">
+        <div class="section-heading">
+            <div>
+                <span class="small-title">FROM THE WORLD OF SPORTS</span>
+                <h2>Latest News</h2>
+            </div>
+        </div>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-category="all">All</button>
+            <button class="filter-btn" data-category="cricket">Cricket</button>
+            <button class="filter-btn" data-category="football">Football</button>
+            <button class="filter-btn" data-category="tennis">Tennis</button>
+        </div>
+
+        <div class="news-grid" id="newsGrid">
+    <p>Loading latest news...</p>
+</div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="logo">SPORTS<span>ZONE</span></div>
+        <p>Your daily destination for everything sports.</p>
+        <p class="copyright">© 2026 SportsZone. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

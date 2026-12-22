@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SportsZone</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <header class="dashboard-header">
+        <h1>SPORTS<span>ZONE</span></h1>
+        <div>
+            <span>Admin Dashboard</span>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <h2>Welcome to Admin Dashboard</h2>
+            <p>Manage your sports news from one place.</p>
+        </section>
+
+        <section class="news-form-section">
+            <h2 id="formTitle">Add New News</h2>
+
+            <form id="newsForm">
+                <input type="hidden" id="newsId">
+
+                <label for="title">News Title</label>
+                <input type="text" id="title" placeholder="Enter news title" required>
+
+                <label for="category">Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Cricket">Cricket</option>
+                    <option value="Football">Football</option>
+                    <option value="Tennis">Tennis</option>
+                </select>
+
+                <label for="image">Image URL</label>
+                <input type="url" id="image" placeholder="Enter image URL" required>
+
+                <label for="description">News Description</label>
+                <textarea id="description" placeholder="Enter news description" required></textarea>
+
+                <button type="submit" id="submitBtn">Add News</button>
+                <button type="button" id="cancelBtn" hidden>Cancel Edit</button>
+            </form>
+
+            <p id="message"></p>
+        </section>
+
+        <section class="news-list-section">
+            <h2>Manage Existing News</h2>
+            <div id="adminNewsList">
+                <p>Loading news...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

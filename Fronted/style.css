@@ -1,0 +1,483 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f6f8;
+    color: #171923;
+}
+
+/* HEADER */
+.header {
+    min-height: 78px;
+    padding: 0 7%;
+    background: #101827;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+}
+
+.logo span {
+    color: #f04438;
+}
+
+.navbar {
+    display: flex;
+    gap: 32px;
+}
+
+.navbar a {
+    color: #c4cbd5;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.navbar a:hover,
+.navbar a.active {
+    color: #fff;
+}
+
+/* SEARCH */
+.search-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #394355;
+    border-radius: 50%;
+    background: transparent;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* BREAKING NEWS */
+.breaking {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 13px 7%;
+    background: #f04438;
+    color: white;
+    font-size: 13px;
+}
+
+.breaking span {
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* HERO */
+.hero {
+    min-height: 440px;
+    padding: 90px 9%;
+    display: flex;
+    align-items: center;
+    background:
+        linear-gradient(90deg, rgba(8,16,30,.96), rgba(8,16,30,.55)),
+        url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1600') center/cover;
+    color: white;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.category {
+    display: inline-block;
+    background: #f04438;
+    padding: 7px 13px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(38px, 5vw, 60px);
+    line-height: 1.12;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    color: #d5d9df;
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+.hero-btn {
+    display: inline-block;
+    background: #f04438;
+    padding: 14px 24px;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+    transition: .3s;
+}
+
+.hero-btn:hover {
+    background: #d92e23;
+    transform: translateY(-2px);
+}
+
+/* COMMON SECTION */
+.section {
+    padding: 65px 7%;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 28px;
+}
+
+.small-title {
+    color: #f04438;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.section-heading h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 34px;
+    margin-top: 6px;
+}
+
+.live-label {
+    color: #e33b32;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* SCORE CARDS */
+.score-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.score-card {
+    padding: 27px;
+    background: white;
+    border: 1px solid #e7e9ee;
+    border-radius: 9px;
+    transition: .3s;
+}
+
+.score-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(20,30,50,.08);
+}
+
+.sport-name {
+    color: #f04438;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.score-card h3 {
+    margin: 18px 0;
+    font-size: 19px;
+}
+
+.score-card h3 span {
+    color: #9298a4;
+    font-size: 13px;
+    margin: 0 8px;
+}
+
+.score {
+    font-family: 'Oswald', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #101827;
+}
+
+.score small {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: #777f8c;
+}
+
+.score-card p {
+    margin-top: 12px;
+    color: #9298a4;
+    font-size: 12px;
+}
+
+/* FILTER BUTTONS */
+.filter-buttons {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 9px 19px;
+    border: 1px solid #dfe2e8;
+    background: white;
+    color: #4b5260;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #101827;
+    color: white;
+    border-color: #101827;
+}
+
+/* NEWS CARDS */
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.news-card {
+    background: white;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #e7e9ee;
+    transition: .3s;
+}
+
+.news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(20,30,50,.09);
+}
+
+.news-image {
+    height: 205px;
+    background-size: cover;
+    background-position: center;
+}
+
+.cricket-image {
+    background-image: url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=700');
+}
+
+.football-image {
+    background-image: url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=700');
+}
+
+.tennis-image {
+    background-image: url('https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=700');
+}
+
+.news-content {
+    padding: 23px;
+}
+
+.news-content span {
+    color: #f04438;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.news-content h3 {
+    margin: 12px 0;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.news-content p {
+    color: #777f8c;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.news-content a {
+    color: #101827;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.news-content a:hover {
+    color: #f04438;
+}
+
+/* FOOTER */
+.footer {
+    padding: 45px 7%;
+    background: #101827;
+    color: #c4cbd5;
+    text-align: center;
+}
+
+.footer p {
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.footer .copyright {
+    border-top: 1px solid #303b4c;
+    padding-top: 20px;
+    margin-top: 25px;
+    color: #8c96a6;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 768px) {
+    .header {
+        padding: 18px 5%;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .navbar {
+        width: 100%;
+        gap: 17px;
+        flex-wrap: wrap;
+    }
+
+    .navbar a {
+        font-size: 12px;
+    }
+
+    .hero {
+        min-height: 390px;
+        padding: 65px 6%;
+    }
+
+    .section {
+        padding: 45px 5%;
+    }
+
+    .score-grid,
+    .news-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+    }
+}
+
+.search-input {
+    padding: 11px 15px;
+    width: 210px;
+    border: 1px solid #f04438;
+    border-radius: 5px;
+    outline: none;
+    font-size: 13px;
+    background: white;
+    color: #171923;
+}
+
+@media (max-width: 768px) {
+    .search-input {
+        width: 100%;
+    }
+}
+
+
+/* NEWS DETAILS PAGE */
+
+.news-detail-container {
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 20px;
+    min-height: 70vh;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: #e63946;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.back-link:hover {
+    color: #b71c1c;
+}
+
+.news-detail-card {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+.news-detail-image {
+    width: 100%;
+    height: 450px;
+    object-fit: cover;
+}
+
+.news-detail-content {
+    padding: 30px;
+}
+
+.news-detail-category {
+    color: #e63946;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 13px;
+}
+
+.news-detail-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 36px;
+    margin: 15px 0;
+    color: #14213d;
+}
+
+.news-detail-description {
+    color: #555;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+
+.news-detail-date {
+    color: #888;
+    font-size: 14px;
+}
+/* News Details Header Home Link */
+.header .nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.header .nav-link:hover {
+    color: #ff3b3b;
+}
