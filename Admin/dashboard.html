@@ -61,6 +61,57 @@
             </div>
         </section>
 
+        <!-- Match Updates Section -->
+        <section class="news-form-section">
+            <h2 id="matchFormTitle">Add New Match</h2>
+
+            <form id="matchForm">
+                <input type="hidden" id="matchId">
+
+                <label for="sport">Sport</label>
+                <select id="sport" required>
+                    <option value="">Select Sport</option>
+                    <option value="Cricket">Cricket</option>
+                    <option value="Football">Football</option>
+                </select>
+
+                <label for="team1Name">Team 1 Name</label>
+                <input type="text" id="team1Name" placeholder="India" required>
+
+                <label for="team2Name">Team 2 Name</label>
+                <input type="text" id="team2Name" placeholder="Australia" required>
+
+                <label for="team1Score">Team 1 Score</label>
+                <input type="text" id="team1Score" placeholder="150/3" required>
+
+                <label for="team2Score">Team 2 Score</label>
+                <input type="text" id="team2Score" placeholder="145/6" required>
+
+                <label for="matchTime">Overs / Match Time</label>
+                <input type="text" id="matchTime" placeholder="18.2 overs / 75 min">
+
+                <label for="matchStatus">Match Status</label>
+                <select id="matchStatus" required>
+                    <option value="LIVE">LIVE</option>
+                    <option value="UPCOMING">UPCOMING</option>
+                    <option value="FINISHED">FINISHED</option>
+                </select>
+
+                <button type="submit" id="matchSubmitBtn">Add Match</button>
+                <button type="button" id="matchCancelBtn" hidden>Cancel Edit</button>
+            </form>
+
+            <p id="matchMessage"></p>
+        </section>
+
+        <section class="news-list-section">
+            <h2>Manage Existing Matches</h2>
+            <div id="adminMatchList">
+                <p>Loading matches...</p>
+            </div>
+        </section>
+        
+
     </main>
 
     <script src="dashboard.js"></script>
