@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api/news";
+const API_URL = "https://sportszone-eiai.onrender.com/api/news";
 const TOKEN = localStorage.getItem("adminToken");
 
 // Check Admin Login
