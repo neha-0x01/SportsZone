@@ -94,7 +94,7 @@ console.log("SportsZone website loaded successfully!");
 
 
 // SPORTSZONE BACKEND API
-const API_URL = "http://localhost:5000/api/news";
+const API_URL = "https://sportszone-eiai.onrender.com/api/news";
 
 
 // NEWS DETAILS PAGE - LOAD NEWS FROM MONGODB
