@@ -174,3 +174,48 @@ body {
         padding: 18px;
     }
 }
+
+
+
+/* MATCH FORM STYLING */
+
+#matchForm label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+#matchForm input,
+#matchForm select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+    background: white;
+}
+
+#matchSubmitBtn,
+#matchCancelBtn {
+    margin-top: 18px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#matchSubmitBtn {
+    background: #f04438;
+    color: white;
+}
+
+#matchCancelBtn {
+    background: #777;
+    color: white;
+}
+
+#matchMessage {
+    margin-top: 15px;
+}
