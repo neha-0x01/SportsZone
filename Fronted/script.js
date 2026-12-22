@@ -182,3 +182,44 @@ async function loadNews() {
 // Load news when page opens
 loadNews();
 
+// MATCH CENTRE - LOAD MATCHES FROM MONGODB
+
+const MATCH_API_URL = "https://sportszone-eiai.onrender.com/api/matches";
+
+async function loadMatches() {
+    const matchGrid = document.getElementById("matchGrid");
+
+    if (!matchGrid) return;
+
+    try {
+        const response = await fetch(MATCH_API_URL);
+        const result = await response.json();
+
+        if (result.success && result.data.length > 0) {
+            matchGrid.innerHTML = result.data.map(match => `
+                <div class="score-card">
+                    <span class="sport-name">${match.sport.toUpperCase()}</span>
+
+                    <h3>${match.team1Name} <span>vs</span> ${match.team2Name}</h3>
+
+                    <div class="score">
+                        ${match.team1Score} - ${match.team2Score}
+                    </div>
+
+                    <p>
+                        ${match.matchTime ? match.matchTime + " · " : ""}
+                        ${match.status}
+                    </p>
+                </div>
+            `).join("");
+        } else {
+            matchGrid.innerHTML = "<p>No match updates available yet.</p>";
+        }
+
+    } catch (error) {
+        console.log("Error loading matches:", error);
+        matchGrid.innerHTML = "<p>Unable to load match updates.</p>";
+    }
+}
+
+loadMatches();
