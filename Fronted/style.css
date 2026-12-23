@@ -753,23 +753,28 @@ body {
     }
 }
 
-/* FIX: Discussion text visibility */
-
-.comment-card p,
-.question-card p,
-.admin-reply p {
-    color: #ffffff !important;
-    opacity: 1 !important;
-}
-
-.comment-card strong,
-.question-card strong,
-.admin-reply strong {
-    color: #ffffff !important;
-}
+/* Discussion text visibility fix */
 
 .comment-card,
 .question-card,
 .admin-reply {
-    color: #ffffff;
+    background: #17243a !important;
+    color: #ffffff !important;
+    border: 1px solid #34445e !important;
+}
+
+.comment-card p,
+.question-card p,
+.admin-reply p,
+.comment-card strong,
+.question-card strong,
+.admin-reply strong {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+.comment-card .user-avatar,
+.question-card .user-avatar {
+    background: #e63946 !important;
+    color: #ffffff !important;
 }
