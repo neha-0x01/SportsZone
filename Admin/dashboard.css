@@ -219,3 +219,81 @@ body {
 #matchMessage {
     margin-top: 15px;
 }
+
+
+/* DISCUSSION MANAGEMENT */
+
+.discussion-admin-section h3 {
+    margin: 25px 0 15px;
+    color: #101827;
+    font-size: 20px;
+}
+
+#adminComments,
+#adminQuestions {
+    margin-bottom: 25px;
+}
+
+.admin-reply-form,
+.admin-answer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.admin-reply-form textarea,
+.admin-answer-form textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.admin-reply-form button,
+.admin-answer-form button[type="submit"] {
+    align-self: flex-start;
+    background: #101827;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.discussion-delete-btn {
+    background: #e53935;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.admin-reply-form button:hover,
+.admin-answer-form button[type="submit"]:hover {
+    opacity: 0.85;
+}
+
+.discussion-delete-btn:hover {
+    background: #c62828;
+}
+
+/* DELETE QUESTION BUTTON */
+.question-delete-btn {
+    background: #e53935;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.question-delete-btn:hover {
+    background: #c62828;
+}

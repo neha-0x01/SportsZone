@@ -338,3 +338,162 @@ matchCancelBtn.addEventListener("click", resetMatchForm);
 
 // Initial Match Load
 loadAdminMatches();
+
+// DISCUSSION MANAGEMENT
+
+
+const DISCUSSION_API_URL = "https://sportszone-eiai.onrender.com/api/discussions";
+
+const adminComments = document.getElementById("adminComments");
+const adminQuestions = document.getElementById("adminQuestions");
+
+// Load all comments and questions
+async function loadAdminDiscussions() {
+    adminComments.innerHTML = "<p>Loading comments...</p>";
+    adminQuestions.innerHTML = "<p>Loading questions...</p>";
+
+    try {
+        const result = await apiRequest(`${DISCUSSION_API_URL}/admin/all`);
+
+        // Display Comments
+        if (!result.comments || result.comments.length === 0) {
+            adminComments.innerHTML = "<p>No comments available.</p>";
+        } else {
+            adminComments.innerHTML = result.comments.map(comment => `
+                <div class="admin-news-card">
+                    <h3>${escapeHTML(comment.name)}</h3>
+                    <p><strong>Match:</strong> ${escapeHTML(comment.matchId?.team1Name || "")} vs ${escapeHTML(comment.matchId?.team2Name || "")}</p>
+                    <p><strong>Comment:</strong> ${escapeHTML(comment.comment)}</p>
+                    <p><strong>Admin Reply:</strong> ${escapeHTML(comment.adminReply || "Not replied yet")}</p>
+
+                    <form class="admin-reply-form" data-id="${comment._id}">
+                        <textarea name="reply" placeholder="Write your reply..." required></textarea>
+                        <button type="submit">Send Reply</button>
+                    </form>
+
+                    <button class="discussion-delete-btn" data-id="${comment._id}">
+                        Delete Comment
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        // Display Questions
+        if (!result.questions || result.questions.length === 0) {
+            adminQuestions.innerHTML = "<p>No questions available.</p>";
+        } else {
+            adminQuestions.innerHTML = result.questions.map(question => `
+                <div class="admin-news-card">
+                    <h3>${escapeHTML(question.name)}</h3>
+                    <p><strong>Match:</strong> ${escapeHTML(question.matchId?.team1Name || "")} vs ${escapeHTML(question.matchId?.team2Name || "")}</p>
+                    <p><strong>Question:</strong> ${escapeHTML(question.question)}</p>
+
+                    <div>
+                        ${(question.answers || []).map(answer => `
+                            <p><strong>Admin Answer:</strong> ${escapeHTML(answer.answer)}</p>
+                        `).join("")}
+                    </div>
+
+                    <form class="admin-answer-form" data-id="${question._id}">
+                        <textarea name="answer" placeholder="Write your answer..." required></textarea>
+                        <button type="submit">Send Answer</button>
+
+                        <button type="button" class="question-delete-btn" data-id="${question._id}">
+    Delete Question
+</button>
+                        
+                    </form>
+                </div>
+            `).join("");
+        }
+
+    } catch (error) {
+        adminComments.textContent = error.message;
+        adminQuestions.textContent = error.message;
+    }
+}
+
+// Reply to comment / Answer question / Delete comment
+document.addEventListener("submit", async function (event) {
+    if (
+        !event.target.classList.contains("admin-reply-form") &&
+        !event.target.classList.contains("admin-answer-form")
+    ) return;
+
+    event.preventDefault();
+
+    const form = event.target;
+    const id = form.dataset.id;
+    const isReply = form.classList.contains("admin-reply-form");
+
+    const value = new FormData(form).get(isReply ? "reply" : "answer");
+
+    try {
+        const url = isReply
+            ? `${DISCUSSION_API_URL}/admin/comments/${id}/reply`
+            : `${DISCUSSION_API_URL}/admin/questions/${id}/answer`;
+
+        await apiRequest(url, {
+            method: "POST",
+            body: JSON.stringify({
+                [isReply ? "reply" : "answer"]: value
+            })
+        });
+
+        alert(isReply ? "Reply sent successfully!" : "Answer sent successfully!");
+        loadAdminDiscussions();
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+document.addEventListener("click", async function (event) {
+    if (!event.target.classList.contains("discussion-delete-btn")) return;
+
+    const id = event.target.dataset.id;
+
+    if (!confirm("Are you sure you want to delete this comment?")) return;
+
+    try {
+        await apiRequest(`${DISCUSSION_API_URL}/admin/comments/${id}`, {
+            method: "DELETE"
+        });
+
+        alert("Comment deleted successfully!");
+        loadAdminDiscussions();
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+
+
+// Delete Question
+document.addEventListener("click", async function (event) {
+    if (!event.target.classList.contains("question-delete-btn")) return;
+
+    const id = event.target.dataset.id;
+
+    if (!confirm("Are you sure you want to delete this question?")) return;
+
+    try {
+        await apiRequest(`${DISCUSSION_API_URL}/admin/questions/${id}`, {
+            method: "DELETE"
+        });
+
+        alert("Question deleted successfully!");
+        loadAdminDiscussions();
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+// Load discussions
+loadAdminDiscussions();
+
+
+
+

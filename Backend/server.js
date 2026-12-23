@@ -14,10 +14,13 @@ app.use(express.json());
 const newsRoutes = require("./routes/newsRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const matchRoutes = require("./routes/matchRoutes");
+const discussionRoutes = require("./routes/discussionRoutes");
+
 
 app.use("/api/news", newsRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/matches", matchRoutes);
+app.use("/api/discussions", discussionRoutes);
 
 
 // Home Route

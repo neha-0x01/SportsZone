@@ -481,3 +481,274 @@ body {
 .header .nav-link:hover {
     color: #ff3b3b;
 }
+
+
+/* =================================
+   SPORTZONE DISCUSSION DESIGN
+================================= */
+
+.discussion-section {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #e8ebf0;
+}
+
+.discussion-section h3 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #101827;
+    margin: 22px 0 14px;
+}
+
+.comment-list,
+.question-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.comment-list p,
+.question-list > div {
+    background: #f7f8fa;
+    border: 1px solid #e9edf2;
+    border-radius: 10px;
+    padding: 14px;
+    color: #4b5563;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.comment-list strong,
+.question-list strong {
+    color: #101827;
+    font-weight: 800;
+}
+
+.comment-form,
+.question-form,
+.answer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 15px 0 25px;
+}
+
+.discussion-section input,
+.discussion-section textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dfe3e9;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #171923;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: .25s;
+}
+
+.discussion-section textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.discussion-section input:focus,
+.discussion-section textarea:focus {
+    border-color: #f04438;
+    box-shadow: 0 0 0 3px rgba(240, 68, 56, .10);
+}
+
+.discussion-section input::placeholder,
+.discussion-section textarea::placeholder {
+    color: #9ca3af;
+}
+
+.discussion-section button {
+    align-self: flex-start;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #f04438;
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.discussion-section button:hover {
+    background: #d92e23;
+    transform: translateY(-2px);
+}
+
+.answer-form {
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.answer-form button {
+    background: #101827;
+}
+
+.answer-form button:hover {
+    background: #26364f;
+}
+
+@media (max-width: 768px) {
+    .discussion-section {
+        margin-top: 22px;
+        padding-top: 18px;
+    }
+
+    .discussion-section button {
+        width: 100%;
+    }
+
+    .discussion-section h3 {
+        font-size: 16px;
+    }
+}
+
+/* ===== SPORTSZONE MODERN DISCUSSION DESIGN ===== */
+
+.discussion-section {
+    margin-top: 22px;
+    padding: 16px;
+    background: #111c2e;
+    border: 1px solid #26364d;
+    border-radius: 12px;
+    color: #fff;
+}
+
+.discussion-section h3 {
+    font-size: 17px;
+    color: #fff;
+    margin: 18px 0 12px;
+    padding-bottom: 9px;
+    border-bottom: 2px solid #e63946;
+}
+
+.comment-list,
+.question-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comment-card,
+.question-card {
+    background: #1b2a40;
+    border: 1px solid #30415a;
+    border-radius: 9px;
+    padding: 13px;
+}
+
+.comment-user,
+.question-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 9px;
+}
+
+.user-avatar {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e63946;
+    border-radius: 50%;
+    font-weight: bold;
+    color: white;
+    flex-shrink: 0;
+}
+
+.comment-card p,
+.question-card p {
+    color: #d5deea;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+.question-tag {
+    font-size: 10px;
+    background: #293e59;
+    color: #ff737d;
+    padding: 4px 7px;
+    border-radius: 4px;
+    margin-left: auto;
+}
+
+.admin-reply {
+    margin-top: 12px;
+    padding: 11px;
+    background: #26374d;
+    border-left: 3px solid #e63946;
+    border-radius: 6px;
+}
+
+.admin-reply strong {
+    color: #ff737d;
+    font-size: 12px;
+}
+
+.comment-form,
+.question-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.comment-form input,
+.question-form input,
+.comment-form textarea,
+.question-form textarea {
+    width: 100%;
+    padding: 11px;
+    background: #1b2a40;
+    border: 1px solid #394d68;
+    border-radius: 7px;
+    color: white;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.comment-form textarea,
+.question-form textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.comment-form button,
+.question-form button {
+    align-self: flex-start;
+    padding: 10px 17px;
+    background: #e63946;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.comment-form button:hover,
+.question-form button:hover {
+    background: #c92535;
+}
+
+@media (max-width: 600px) {
+    .discussion-section {
+        padding: 12px;
+    }
+
+    .comment-card,
+    .question-card {
+        padding: 10px;
+    }
+}

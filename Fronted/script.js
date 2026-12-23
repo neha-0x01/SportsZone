@@ -185,6 +185,7 @@ loadNews();
 // MATCH CENTRE - LOAD MATCHES FROM MONGODB
 
 const MATCH_API_URL = "https://sportszone-eiai.onrender.com/api/matches";
+const DISCUSSION_API_URL = "http://localhost:5000/api/discussions";
 
 async function loadMatches() {
     const matchGrid = document.getElementById("matchGrid");
@@ -195,30 +196,195 @@ async function loadMatches() {
         const response = await fetch(MATCH_API_URL);
         const result = await response.json();
 
-        if (result.success && result.data.length > 0) {
-            matchGrid.innerHTML = result.data.map(match => `
-                <div class="score-card">
-                    <span class="sport-name">${match.sport.toUpperCase()}</span>
+      if (result.success && result.data.length > 0) {
+    matchGrid.innerHTML = result.data.map(match => `
+        <div class="score-card">
+            <span class="sport-name">${match.sport.toUpperCase()}</span>
 
-                    <h3>${match.team1Name} <span>vs</span> ${match.team2Name}</h3>
+            <h3>${match.team1Name} <span>vs</span> ${match.team2Name}</h3>
 
-                    <div class="score">
-                        ${match.team1Score} - ${match.team2Score}
-                    </div>
+            <div class="score">
+                ${match.team1Score} - ${match.team2Score}
+            </div>
 
-                    <p>
-                        ${match.matchTime ? match.matchTime + " · " : ""}
-                        ${match.status}
-                    </p>
-                </div>
-            `).join("");
-        } else {
+            <p>
+                ${match.matchTime ? match.matchTime + " · " : ""}
+                ${match.status}
+            </p>
+
+            <div class="discussion-section" id="discussion-${match._id}">
+                <h3>Comments</h3>
+                <p>Loading comments...</p>
+            </div>
+        </div>
+    `).join("");
+
+    result.data.forEach(match => loadDiscussions(match._id));
+}
+ else {
             matchGrid.innerHTML = "<p>No match updates available yet.</p>";
         }
 
     } catch (error) {
         console.log("Error loading matches:", error);
         matchGrid.innerHTML = "<p>Unable to load match updates.</p>";
+    }
+}
+
+
+
+// SECURITY: PREVENT HTML INJECTION
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+
+
+// LOAD COMMENTS AND QUESTIONS FOR EACH MATCH
+
+async function loadDiscussions(matchId) {
+    const discussionBox = document.getElementById(`discussion-${matchId}`);
+
+    if (!discussionBox) return;
+
+    try {
+        const response = await fetch(`${DISCUSSION_API_URL}/${matchId}`);
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error("Unable to load discussions");
+        }
+
+        discussionBox.innerHTML = `
+            <h3>Comments (${result.comments.length})</h3>
+
+           <div class="comment-list">
+    ${result.comments.length
+        ? result.comments.map(item => `
+            <div class="comment-card">
+                <div class="comment-user">
+                    <span class="user-avatar">${escapeHTML(item.name.charAt(0).toUpperCase())}</span>
+                    <strong>${escapeHTML(item.name)}</strong>
+                </div>
+
+                <p>${escapeHTML(item.comment)}</p>
+
+                ${item.adminReply ? `
+                    <div class="admin-reply">
+                        <strong>⚡ SportsZone Admin</strong>
+                        <p>${escapeHTML(item.adminReply)}</p>
+                    </div>
+                ` : ""}
+            </div>
+        `).join("")
+        : "<p>No comments yet.</p>"
+    }
+</div>
+
+            <form class="comment-form">
+                <input name="name" placeholder="Your name" required maxlength="50">
+                <textarea name="comment" placeholder="Write a comment..." required maxlength="1000"></textarea>
+                <button type="submit">Post Comment</button>
+            </form>
+
+            <h3>Questions & Answers (${result.questions.length})</h3>
+
+          <div class="question-list">
+    ${result.questions.length
+        ? result.questions.map(item => `
+            <div class="question-card">
+                <div class="question-user">
+                    <span class="user-avatar">${escapeHTML(item.name.charAt(0).toUpperCase())}</span>
+                    <strong>${escapeHTML(item.name)}</strong>
+                    <span class="question-tag">QUESTION</span>
+                </div>
+
+                <p class="question-text">${escapeHTML(item.question)}</p>
+
+                ${(item.answers || []).map(answer => `
+                    <div class="admin-reply answer-card">
+                        <strong>⚡ SportsZone Admin</strong>
+                        <p>${escapeHTML(answer.answer)}</p>
+                    </div>
+                `).join("")}
+            </div>
+        `).join("")
+        : "<p>No questions yet.</p>"
+    }
+</div>
+
+            <form class="question-form">
+                <input name="name" placeholder="Your name" required maxlength="50">
+                <textarea name="question" placeholder="Ask a question..." required maxlength="1000"></textarea>
+                <button type="submit">Ask Question</button>
+            </form>
+        `;
+
+        // POST COMMENT
+        discussionBox.querySelector(".comment-form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const name = this.elements.name.value.trim();
+            const comment = this.elements.comment.value.trim();
+
+            try {
+                const res = await fetch(`${DISCUSSION_API_URL}/${matchId}/comments`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, comment })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "Comment failed");
+                }
+
+                await loadDiscussions(matchId);
+            } catch (error) {
+                alert(error.message || "Unable to post comment.");
+            }
+        });
+
+        // POST QUESTION
+        discussionBox.querySelector(".question-form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const name = this.elements.name.value.trim();
+            const question = this.elements.question.value.trim();
+
+            try {
+                const res = await fetch(`${DISCUSSION_API_URL}/${matchId}/questions`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, question })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "Question failed");
+                }
+
+                await loadDiscussions(matchId);
+            } catch (error) {
+                alert(error.message || "Unable to post question.");
+            }
+        });
+
+        // POST ANSWER
+     
+
+    } catch (error) {
+        console.log("Error loading discussions:", error);
+        discussionBox.innerHTML = "<p>Unable to load comments and questions.</p>";
     }
 }
 
