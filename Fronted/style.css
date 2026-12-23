@@ -793,3 +793,12 @@ body {
 .comment-list .comment-card .comment-user strong {
     color: #ffffff !important;
 }
+
+
+.no-comments-message {
+    background: transparent !important;
+    border: none !important;
+    color: #d5deea !important;
+    padding: 14px !important;
+    margin: 0 !important;
+}

@@ -284,7 +284,7 @@ async function loadDiscussions(matchId) {
                 ` : ""}
             </div>
         `).join("")
-        : "<p>No comments yet.</p>"
+        : "<p class='no-comments-message'>No comments yet.</p>"
     }
 </div>
 
