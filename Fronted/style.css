@@ -778,3 +778,18 @@ body {
     background: #e63946 !important;
     color: #ffffff !important;
 }
+
+
+.comment-list .comment-card {
+    background-color: #17243a !important;
+    color: #ffffff !important;
+}
+
+.comment-list .comment-card p {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+.comment-list .comment-card .comment-user strong {
+    color: #ffffff !important;
+}
