@@ -497,3 +497,158 @@ loadAdminDiscussions();
 
 
 
+
+// =====================================
+// SPORTS CATEGORIES MANAGEMENT
+// =====================================
+
+ const CATEGORY_API_URL = "http://localhost:5000/api/categories";
+ 
+const categoryForm = document.getElementById("categoryForm");
+const categoryId = document.getElementById("categoryId");
+const categoryName = document.getElementById("categoryName");
+const categorySubmitBtn = document.getElementById("categorySubmitBtn");
+const categoryCancelBtn = document.getElementById("categoryCancelBtn");
+const categoryMessage = document.getElementById("categoryMessage");
+const adminCategoryList = document.getElementById("adminCategoryList");
+
+// Load categories and update News dropdown
+async function loadAdminCategories() {
+    adminCategoryList.innerHTML = "<p>Loading categories...</p>";
+
+    try {
+        const result = await apiRequest(CATEGORY_API_URL);
+        const categories = result.data || [];
+
+        if (categories.length === 0) {
+            adminCategoryList.innerHTML = "<p>No categories available.</p>";
+        } else {
+            adminCategoryList.innerHTML = categories.map(item => `
+                <div class="admin-news-card">
+                    <h3>${escapeHTML(item.name)}</h3>
+                    <button type="button" class="category-edit-btn" data-id="${item._id}">
+                        Edit
+                    </button>
+                    <button type="button" class="category-delete-btn" data-id="${item._id}">
+                        Delete
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        const selectedCategory = category.value;
+
+        category.innerHTML = '<option value="">Select Category</option>';
+
+        categories.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item.name;
+            option.textContent = item.name;
+            category.appendChild(option);
+        });
+
+        if (categories.some(item => item.name === selectedCategory)) {
+            category.value = selectedCategory;
+        }
+
+    } catch (error) {
+        adminCategoryList.textContent = error.message;
+        categoryMessage.style.color = "red";
+        categoryMessage.textContent = error.message;
+    }
+}
+
+// Add or Update Category
+categoryForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = categoryId.value;
+    const name = categoryName.value.trim();
+
+    try {
+        await apiRequest(
+            id ? `${CATEGORY_API_URL}/${id}` : CATEGORY_API_URL,
+            {
+                method: id ? "PUT" : "POST",
+                body: JSON.stringify({ name })
+            }
+        );
+
+        categoryMessage.style.color = "green";
+        categoryMessage.textContent = id
+            ? "Category updated successfully!"
+            : "Category added successfully!";
+
+        resetCategoryForm();
+        await loadAdminCategories();
+        await loadAdminNews();
+
+    } catch (error) {
+        categoryMessage.style.color = "red";
+        categoryMessage.textContent = error.message;
+    }
+});
+
+// Edit or Delete Category
+adminCategoryList.addEventListener("click", async function(event) {
+    const id = event.target.dataset.id;
+
+    if (!id) return;
+
+    if (event.target.classList.contains("category-edit-btn")) {
+        try {
+            const result = await apiRequest(CATEGORY_API_URL);
+            const item = result.data.find(category => category._id === id);
+
+            if (!item) return;
+
+            categoryId.value = item._id;
+            categoryName.value = item.name;
+            categorySubmitBtn.textContent = "Update Category";
+            categoryCancelBtn.hidden = false;
+
+            categoryName.focus();
+
+        } catch (error) {
+            categoryMessage.style.color = "red";
+            categoryMessage.textContent = error.message;
+        }
+    }
+
+    if (event.target.classList.contains("category-delete-btn")) {
+        if (!confirm("Are you sure you want to delete this category?")) {
+            return;
+        }
+
+        try {
+            await apiRequest(`${CATEGORY_API_URL}/${id}`, {
+                method: "DELETE"
+            });
+
+            categoryMessage.style.color = "green";
+            categoryMessage.textContent = "Category deleted successfully!";
+
+            resetCategoryForm();
+            await loadAdminCategories();
+            await loadAdminNews();
+
+        } catch (error) {
+            categoryMessage.style.color = "red";
+            categoryMessage.textContent = error.message;
+        }
+    }
+});
+
+// Reset Category Form
+function resetCategoryForm() {
+    categoryForm.reset();
+    categoryId.value = "";
+    categorySubmitBtn.textContent = "Add Category";
+    categoryCancelBtn.hidden = true;
+}
+
+// Cancel Category Edit
+categoryCancelBtn.addEventListener("click", resetCategoryForm);
+
+// Initial Category Load
+loadAdminCategories();

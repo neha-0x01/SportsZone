@@ -4,21 +4,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read the latest sports news, match reports and updates on SportsZone.">
     <title>News Details | SportsZone</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header class="header">
-        <div class="logo">SPORTSZONE</div>
-        <a href="index.html" class="nav-link">Home</a>
+        <div class="logo">SPORTS<span>ZONE</span></div>
+
+        <nav class="navbar">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="index.html#news" class="nav-link">News</a>
+            <a href="index.html#cricket" class="nav-link">Matches</a>
+            <a href="index.html#football" class="nav-link">Sports</a>
+        </nav>
+
+        <a href="index.html" class="hero-btn">Back to Home</a>
     </header>
 
     <main class="news-detail-container">
 
-        <div id="newsDetail">
-            <p>Loading news...</p>
+        <div class="section-heading">
+            <h2>SPORTS NEWS</h2>
+            <span class="section-label">LATEST STORIES</span>
         </div>
+
+        <div id="newsDetail">
+            <p>Loading news details...</p>
+        </div>
+
+        <div class="news-back-link">
+            <a href="index.html#news">← Explore More News</a>
+        </div>
+
     </main>
 
     <footer class="footer">

@@ -24,6 +24,41 @@
             <p>Manage your sports news from one place.</p>
         </section>
 
+        <!-- SPORTS CATEGORIES MANAGEMENT -->
+        <section class="news-list-section">
+            <h2>Sports Categories Management</h2>
+
+            <form id="categoryForm">
+                <input type="hidden" id="categoryId">
+
+                <label for="categoryName">Category Name</label>
+                <input
+                    type="text"
+                    id="categoryName"
+                    placeholder="Example: Basketball"
+                    minlength="2"
+                    maxlength="40"
+                    required
+                >
+
+                <button type="submit" id="categorySubmitBtn">
+                    Add Category
+                </button>
+
+                <button type="button" id="categoryCancelBtn" hidden>
+                    Cancel Edit
+                </button>
+            </form>
+
+            <p id="categoryMessage"></p>
+
+            <h3>Available Sports Categories</h3>
+            <div id="adminCategoryList">
+                <p>Loading categories...</p>
+            </div>
+        </section>
+
+        <!-- ADD NEWS -->
         <section class="news-form-section">
             <h2 id="formTitle">Add New News</h2>
 
@@ -36,9 +71,6 @@
                 <label for="category">Category</label>
                 <select id="category" required>
                     <option value="">Select Category</option>
-                    <option value="Cricket">Cricket</option>
-                    <option value="Football">Football</option>
-                    <option value="Tennis">Tennis</option>
                 </select>
 
                 <label for="image">Image URL</label>
@@ -54,6 +86,7 @@
             <p id="message"></p>
         </section>
 
+        <!-- MANAGE NEWS -->
         <section class="news-list-section">
             <h2>Manage Existing News</h2>
             <div id="adminNewsList">
@@ -61,7 +94,7 @@
             </div>
         </section>
 
-        <!-- Match Updates Section -->
+        <!-- ADD MATCH -->
         <section class="news-form-section">
             <h2 id="matchFormTitle">Add New Match</h2>
 
@@ -104,29 +137,30 @@
             <p id="matchMessage"></p>
         </section>
 
+        <!-- MANAGE MATCHES -->
         <section class="news-list-section">
             <h2>Manage Existing Matches</h2>
             <div id="adminMatchList">
                 <p>Loading matches...</p>
             </div>
         </section>
-        
+
         <!-- DISCUSSION MANAGEMENT -->
-<section class="news-list-section">
-    <h2>Discussion Management</h2>
+        <section class="news-list-section">
+            <h2>Discussion Management</h2>
 
-    <div class="discussion-admin-section">
-        <h3>Visitor Comments</h3>
-        <div id="adminComments">
-            <p>Loading comments...</p>
-        </div>
+            <div class="discussion-admin-section">
+                <h3>Visitor Comments</h3>
+                <div id="adminComments">
+                    <p>Loading comments...</p>
+                </div>
 
-        <h3>Visitor Questions</h3>
-        <div id="adminQuestions">
-            <p>Loading questions...</p>
-        </div>
-    </div>
-</section>
+                <h3>Visitor Questions</h3>
+                <div id="adminQuestions">
+                    <p>Loading questions...</p>
+                </div>
+            </div>
+        </section>
 
     </main>
 

@@ -4,13 +4,14 @@ const newsSchema = new mongoose.Schema(
     {
         title: {
             type: String,
-            required: true
+            required: true,
+            trim: true
         },
 
         category: {
             type: String,
-            enum: ["Cricket", "Football", "Tennis"],
-            required: true
+            required: true,
+            trim: true
         },
 
         image: {
