@@ -288,11 +288,15 @@ async function loadDiscussions(matchId) {
     }
 </div>
 
-            <form class="comment-form">
-                <input name="name" placeholder="Your name" required maxlength="50">
-                <textarea name="comment" placeholder="Write a comment..." required maxlength="1000"></textarea>
-                <button type="submit">Post Comment</button>
-            </form>
+            <button type="button" class="toggle-comment-form">
+    + Write a Comment
+</button>
+
+<form class="comment-form" style="display: none;">
+    <input name="name" placeholder="Your name" required maxlength="50">
+    <textarea name="comment" placeholder="Write a comment..." required maxlength="1000"></textarea>
+    <button type="submit">Post Comment</button>
+</form>
 
             <h3>Questions & Answers (${result.questions.length})</h3>
 
@@ -320,12 +324,49 @@ async function loadDiscussions(matchId) {
     }
 </div>
 
-            <form class="question-form">
-                <input name="name" placeholder="Your name" required maxlength="50">
-                <textarea name="question" placeholder="Ask a question..." required maxlength="1000"></textarea>
-                <button type="submit">Ask Question</button>
-            </form>
+           <button type="button" class="toggle-question-form">
+    + Ask a Question
+</button>
+
+<form class="question-form" style="display: none;">
+    <input name="name" placeholder="Your name" required maxlength="50">
+    <textarea name="question" placeholder="Ask a question..." required maxlength="1000"></textarea>
+    <button type="submit">Submit Question</button>
+</form>
         `;
+
+
+
+        // SHOW / HIDE COMMENT FORM
+        const commentToggle = discussionBox.querySelector(".toggle-comment-form");
+        const commentForm = discussionBox.querySelector(".comment-form");
+
+        commentToggle.addEventListener("click", function () {
+            if (commentForm.style.display === "none") {
+                commentForm.style.display = "block";
+                commentToggle.textContent = "− Close Comment Form";
+            } else {
+                commentForm.style.display = "none";
+                commentToggle.textContent = "+ Write a Comment";
+            }
+        });
+
+    
+
+// SHOW / HIDE QUESTION FORM
+const questionToggle = discussionBox.querySelector(".toggle-question-form");
+const questionForm = discussionBox.querySelector(".question-form");
+
+questionToggle.addEventListener("click", function () {
+    if (questionForm.style.display === "none") {
+        questionForm.style.display = "block";
+        questionToggle.textContent = "− Close Question Form";
+    } else {
+        questionForm.style.display = "none";
+        questionToggle.textContent = "+ Ask a Question";
+    }
+});
+
 
         // POST COMMENT
         discussionBox.querySelector(".comment-form").addEventListener("submit", async function(e) {
