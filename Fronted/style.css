@@ -752,3 +752,24 @@ body {
         padding: 10px;
     }
 }
+
+/* FIX: Discussion text visibility */
+
+.comment-card p,
+.question-card p,
+.admin-reply p {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+.comment-card strong,
+.question-card strong,
+.admin-reply strong {
+    color: #ffffff !important;
+}
+
+.comment-card,
+.question-card,
+.admin-reply {
+    color: #ffffff;
+}
