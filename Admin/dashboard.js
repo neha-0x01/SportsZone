@@ -502,8 +502,8 @@ loadAdminDiscussions();
 // SPORTS CATEGORIES MANAGEMENT
 // =====================================
 
- const CATEGORY_API_URL = "http://localhost:5000/api/categories";
- 
+const CATEGORY_API_URL = "https://sportszone-eiai.onrender.com/api/categories";
+
 const categoryForm = document.getElementById("categoryForm");
 const categoryId = document.getElementById("categoryId");
 const categoryName = document.getElementById("categoryName");
