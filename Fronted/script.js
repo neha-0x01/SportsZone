@@ -185,7 +185,7 @@ loadNews();
 // MATCH CENTRE - LOAD MATCHES FROM MONGODB
 
 const MATCH_API_URL = "https://sportszone-eiai.onrender.com/api/matches";
-const DISCUSSION_API_URL = "http://localhost:5000/api/discussions";
+const DISCUSSION_API_URL = "https://sportszone-eiai.onrender.com/api/discussions";
 
 async function loadMatches() {
     const matchGrid = document.getElementById("matchGrid");
