@@ -847,9 +847,14 @@ section {
     text-align: center;
 }
 
-.footer-bottom p {
+
+   .footer-bottom p {
     color: #8996a9;
     font-size: 11px;
+    text-align: center;
+    width: 100%;
+    display: block;
+
 }
 
 /* =====================================
