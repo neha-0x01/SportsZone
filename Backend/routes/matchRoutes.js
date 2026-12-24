@@ -6,110 +6,110 @@ const Match = require("../models/Match");
 
 // Get all matches (Public)
 router.get("/", async (req, res) => {
-    try {
-        const matches = await Match.find().sort({ createdAt: -1 });
+  try {
+    const matches = await Match.find().sort({ createdAt: -1 });
 
-        res.status(200).json({
-            success: true,
-            data: matches
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
-    }
+    res.status(200).json({
+      success: true,
+      data: matches,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 });
 
 // Add new match (Admin only)
 router.post("/", authMiddleware, async (req, res) => {
-    try {
-        const {
-            sport,
-            team1Name,
-            team2Name,
-            team1Score,
-            team2Score,
-            matchTime,
-            status
-        } = req.body;
+  try {
+    const {
+      sport,
+      team1Name,
+      team2Name,
+      team1Score,
+      team2Score,
+      matchTime,
+      status,
+    } = req.body;
 
-        const newMatch = new Match({
-            sport,
-            team1Name,
-            team2Name,
-            team1Score,
-            team2Score,
-            matchTime,
-            status
-        });
+    const newMatch = new Match({
+      sport,
+      team1Name,
+      team2Name,
+      team1Score,
+      team2Score,
+      matchTime,
+      status,
+    });
 
-        const savedMatch = await newMatch.save();
+    const savedMatch = await newMatch.save();
 
-        res.status(201).json({
-            success: true,
-            message: "Match added successfully!",
-            data: savedMatch
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
-    }
+    res.status(201).json({
+      success: true,
+      message: "Match added successfully!",
+      data: savedMatch,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 });
 
 // Update match (Admin only)
 router.put("/:id", authMiddleware, async (req, res) => {
-    try {
-        const updatedMatch = await Match.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
+  try {
+    const updatedMatch = await Match.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true },
+    );
 
-        if (!updatedMatch) {
-            return res.status(404).json({
-                success: false,
-                message: "Match not found"
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "Match updated successfully!",
-            data: updatedMatch
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+    if (!updatedMatch) {
+      return res.status(404).json({
+        success: false,
+        message: "Match not found",
+      });
     }
+
+    res.status(200).json({
+      success: true,
+      message: "Match updated successfully!",
+      data: updatedMatch,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 });
 
 // Delete match (Admin only)
 router.delete("/:id", authMiddleware, async (req, res) => {
-    try {
-        const deletedMatch = await Match.findByIdAndDelete(req.params.id);
+  try {
+    const deletedMatch = await Match.findByIdAndDelete(req.params.id);
 
-        if (!deletedMatch) {
-            return res.status(404).json({
-                success: false,
-                message: "Match not found"
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "Match deleted successfully!"
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+    if (!deletedMatch) {
+      return res.status(404).json({
+        success: false,
+        message: "Match not found",
+      });
     }
+
+    res.status(200).json({
+      success: true,
+      message: "Match deleted successfully!",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 });
 
 module.exports = router;

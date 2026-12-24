@@ -1,229 +1,222 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard | SportsZone</title>
-    <link rel="stylesheet" href="dashboard.css">
-</head>
-<body>
-
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
     <header class="dashboard-header">
-        <h1>SPORTS<span>ZONE</span></h1>
-        <div>
-            <span>Admin Dashboard</span>
-            <button id="logoutBtn">Logout</button>
-        </div>
+      <h1>SPORTS<span>ZONE</span></h1>
+      <div>
+        <span>Admin Dashboard</span>
+        <button id="logoutBtn">Logout</button>
+      </div>
     </header>
 
     <main class="dashboard-container">
+      <section class="welcome-section">
+        <h2>Welcome to Admin Dashboard</h2>
+        <p>Manage your sports news from one place.</p>
+      </section>
 
-        <section class="welcome-section">
-            <h2>Welcome to Admin Dashboard</h2>
-            <p>Manage your sports news from one place.</p>
-        </section>
+      <!-- SPORTS CATEGORIES MANAGEMENT -->
+      <section class="news-list-section">
+        <h2>Sports Categories Management</h2>
 
-        <!-- SPORTS CATEGORIES MANAGEMENT -->
-        <section class="news-list-section">
-            <h2>Sports Categories Management</h2>
+        <form id="categoryForm">
+          <input type="hidden" id="categoryId" />
 
-            <form id="categoryForm">
-                <input type="hidden" id="categoryId">
+          <label for="categoryName">Category Name</label>
+          <input
+            type="text"
+            id="categoryName"
+            placeholder="Example: Basketball"
+            minlength="2"
+            maxlength="40"
+            required
+          />
 
-                <label for="categoryName">Category Name</label>
-                <input
-                    type="text"
-                    id="categoryName"
-                    placeholder="Example: Basketball"
-                    minlength="2"
-                    maxlength="40"
-                    required
-                >
+          <button type="submit" id="categorySubmitBtn">Add Category</button>
 
-                <button type="submit" id="categorySubmitBtn">
-                    Add Category
-                </button>
+          <button type="button" id="categoryCancelBtn" hidden>
+            Cancel Edit
+          </button>
+        </form>
 
-                <button type="button" id="categoryCancelBtn" hidden>
-                    Cancel Edit
-                </button>
-            </form>
+        <p id="categoryMessage"></p>
 
-            <p id="categoryMessage"></p>
+        <h3>Available Sports Categories</h3>
+        <div id="adminCategoryList">
+          <p>Loading categories...</p>
+        </div>
+      </section>
 
-            <h3>Available Sports Categories</h3>
-            <div id="adminCategoryList">
-                <p>Loading categories...</p>
-            </div>
-        </section>
+      <!-- ADD NEWS -->
+      <section class="news-form-section">
+        <h2 id="formTitle">Add New News</h2>
 
-        <!-- ADD NEWS -->
-        <section class="news-form-section">
-            <h2 id="formTitle">Add New News</h2>
+        <form id="newsForm">
+          <input type="hidden" id="newsId" />
 
-            <form id="newsForm">
-                <input type="hidden" id="newsId">
+          <label for="title">News Title</label>
+          <input
+            type="text"
+            id="title"
+            placeholder="Enter news title"
+            required
+          />
 
-                <label for="title">News Title</label>
-                <input type="text" id="title" placeholder="Enter news title" required>
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="">Select Category</option>
+          </select>
 
-                <label for="category">Category</label>
-                <select id="category" required>
-                    <option value="">Select Category</option>
-                </select>
+          <label for="image">Image URL</label>
+          <input type="url" id="image" placeholder="Enter image URL" required />
 
-                <label for="image">Image URL</label>
-                <input type="url" id="image" placeholder="Enter image URL" required>
+          <label for="description">News Description</label>
+          <textarea
+            id="description"
+            placeholder="Enter news description"
+            required
+          ></textarea>
 
-                <label for="description">News Description</label>
-                <textarea id="description" placeholder="Enter news description" required></textarea>
+          <button type="submit" id="submitBtn">Add News</button>
+          <button type="button" id="cancelBtn" hidden>Cancel Edit</button>
+        </form>
 
-                <button type="submit" id="submitBtn">Add News</button>
-                <button type="button" id="cancelBtn" hidden>Cancel Edit</button>
-            </form>
+        <p id="message"></p>
+      </section>
 
-            <p id="message"></p>
-        </section>
+      <!-- MANAGE NEWS -->
+      <section class="news-list-section">
+        <h2>Manage Existing News</h2>
+        <div id="adminNewsList">
+          <p>Loading news...</p>
+        </div>
+      </section>
 
-        <!-- MANAGE NEWS -->
-        <section class="news-list-section">
-            <h2>Manage Existing News</h2>
-            <div id="adminNewsList">
-                <p>Loading news...</p>
-            </div>
-        </section>
+      <!-- ADD MATCH -->
+      <section class="news-form-section">
+        <h2 id="matchFormTitle">Add New Match</h2>
 
-        <!-- ADD MATCH -->
-        <section class="news-form-section">
-            <h2 id="matchFormTitle">Add New Match</h2>
+        <form id="matchForm">
+          <input type="hidden" id="matchId" />
 
-            <form id="matchForm">
-                <input type="hidden" id="matchId">
+          <label for="sport">Sport</label>
+          <select id="sport" required>
+            <option value="">Select Sport</option>
+            <option value="Cricket">Cricket</option>
+            <option value="Football">Football</option>
+          </select>
 
-                <label for="sport">Sport</label>
-                <select id="sport" required>
-                    <option value="">Select Sport</option>
-                    <option value="Cricket">Cricket</option>
-                    <option value="Football">Football</option>
-                </select>
+          <label for="team1Name">Team 1 Name</label>
+          <input type="text" id="team1Name" placeholder="India" required />
 
-                <label for="team1Name">Team 1 Name</label>
-                <input type="text" id="team1Name" placeholder="India" required>
+          <label for="team2Name">Team 2 Name</label>
+          <input type="text" id="team2Name" placeholder="Australia" required />
 
-                <label for="team2Name">Team 2 Name</label>
-                <input type="text" id="team2Name" placeholder="Australia" required>
+          <label for="team1Score">Team 1 Score</label>
+          <input type="text" id="team1Score" placeholder="150/3" required />
 
-                <label for="team1Score">Team 1 Score</label>
-                <input type="text" id="team1Score" placeholder="150/3" required>
+          <label for="team2Score">Team 2 Score</label>
+          <input type="text" id="team2Score" placeholder="145/6" required />
 
-                <label for="team2Score">Team 2 Score</label>
-                <input type="text" id="team2Score" placeholder="145/6" required>
+          <label for="matchTime">Overs / Match Time</label>
+          <input type="text" id="matchTime" placeholder="18.2 overs / 75 min" />
 
-                <label for="matchTime">Overs / Match Time</label>
-                <input type="text" id="matchTime" placeholder="18.2 overs / 75 min">
+          <label for="matchStatus">Match Status</label>
+          <select id="matchStatus" required>
+            <option value="LIVE">LIVE</option>
+            <option value="UPCOMING">UPCOMING</option>
+            <option value="FINISHED">FINISHED</option>
+          </select>
 
-                <label for="matchStatus">Match Status</label>
-                <select id="matchStatus" required>
-                    <option value="LIVE">LIVE</option>
-                    <option value="UPCOMING">UPCOMING</option>
-                    <option value="FINISHED">FINISHED</option>
-                </select>
+          <button type="submit" id="matchSubmitBtn">Add Match</button>
+          <button type="button" id="matchCancelBtn" hidden>Cancel Edit</button>
+        </form>
 
-                <button type="submit" id="matchSubmitBtn">Add Match</button>
-                <button type="button" id="matchCancelBtn" hidden>Cancel Edit</button>
-            </form>
+        <p id="matchMessage"></p>
+      </section>
 
-            <p id="matchMessage"></p>
-        </section>
+      <!-- MANAGE MATCHES -->
+      <section class="news-list-section">
+        <h2>Manage Existing Matches</h2>
+        <div id="adminMatchList">
+          <p>Loading matches...</p>
+        </div>
+      </section>
 
-        <!-- MANAGE MATCHES -->
-        <section class="news-list-section">
-            <h2>Manage Existing Matches</h2>
-            <div id="adminMatchList">
-                <p>Loading matches...</p>
-            </div>
-        </section>
+      <!-- DISCUSSION MANAGEMENT -->
+      <section class="news-list-section">
+        <h2>Discussion Management</h2>
 
-        <!-- DISCUSSION MANAGEMENT -->
-        <section class="news-list-section">
-            <h2>Discussion Management</h2>
+        <div class="discussion-admin-section">
+          <h3>Visitor Comments</h3>
+          <div id="adminComments">
+            <p>Loading comments...</p>
+          </div>
 
-            <div class="discussion-admin-section">
-                <h3>Visitor Comments</h3>
-                <div id="adminComments">
-                    <p>Loading comments...</p>
-                </div>
+          <h3>Visitor Questions</h3>
+          <div id="adminQuestions">
+            <p>Loading questions...</p>
+          </div>
+        </div>
+      </section>
 
-                <h3>Visitor Questions</h3>
-                <div id="adminQuestions">
-                    <p>Loading questions...</p>
-                </div>
-            </div>
-        </section>
+      <!-- POLL MANAGEMENT -->
+      <section class="news-list-section" id="pollManagement">
+        <h2>Poll Management</h2>
 
+        <form id="pollForm">
+          <input type="hidden" id="pollId" />
 
-
-<!-- POLL MANAGEMENT -->
-<section class="news-list-section" id="pollManagement">
-    <h2>Poll Management</h2>
-
-    <form id="pollForm">
-        <input type="hidden" id="pollId">
-
-        <label for="pollQuestion">Poll Question</label>
-        <input
+          <label for="pollQuestion">Poll Question</label>
+          <input
             type="text"
             id="pollQuestion"
             placeholder="Example: Who will win the next match?"
             required
-        >
+          />
 
-        <label>Voting Options</label>
-        <input
+          <label>Voting Options</label>
+          <input
             type="text"
             class="poll-option"
             placeholder="Option 1"
             required
-        >
+          />
 
-        <input
+          <input
             type="text"
             class="poll-option"
             placeholder="Option 2"
             required
-        >
+          />
 
-<label for="pollDate">Poll Date & Time</label>
-<input
-    type="datetime-local"
-    id="pollDate"
-    required
->
+          <label for="pollDate">Poll Date & Time</label>
+          <input type="datetime-local" id="pollDate" required />
 
-        <div id="extraPollOptions"></div>
+          <div id="extraPollOptions"></div>
 
-        <button type="button" id="addPollOptionBtn">
+          <button type="button" id="addPollOptionBtn">
             + Add Another Option
-        </button>
+          </button>
 
-        <button type="submit" id="pollSubmitBtn">
-            Create Poll
-        </button>
-    </form>
+          <button type="submit" id="pollSubmitBtn">Create Poll</button>
+        </form>
 
-    <p id="pollMessage"></p>
+        <p id="pollMessage"></p>
 
-    <h3>Available Polls & Results</h3>
-    <div id="adminPollList">
-        <p>Loading polls...</p>
-    </div>
-</section>
-
-
-
+        <h3>Available Polls & Results</h3>
+        <div id="adminPollList">
+          <p>Loading polls...</p>
+        </div>
+      </section>
     </main>
 
     <script src="dashboard.js"></script>
-</body>
+  </body>
 </html>

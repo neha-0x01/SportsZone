@@ -1,10 +1,9 @@
-
 const API_URL = "https://sportszone-eiai.onrender.com/api/news";
 const TOKEN = localStorage.getItem("adminToken");
 
 // Check Admin Login
 if (!TOKEN) {
-    window.location.href = "index.html";
+  window.location.href = "index.html";
 }
 
 const newsForm = document.getElementById("newsForm");
@@ -22,43 +21,45 @@ const cancelBtn = document.getElementById("cancelBtn");
 
 // API Request Helper
 async function apiRequest(url, options = {}) {
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${TOKEN}`,
-            ...options.headers
-        }
-    });
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${TOKEN}`,
+      ...options.headers,
+    },
+  });
 
-    const result = await response.json();
+  const result = await response.json();
 
-    if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("adminToken");
-        window.location.href = "index.html";
-        throw new Error("Session expired. Please login again.");
-    }
+  if (response.status === 401 || response.status === 403) {
+    localStorage.removeItem("adminToken");
+    window.location.href = "index.html";
+    throw new Error("Session expired. Please login again.");
+  }
 
-    if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Something went wrong");
-    }
+  if (!response.ok || result.success === false) {
+    throw new Error(result.message || "Something went wrong");
+  }
 
-    return result;
+  return result;
 }
 
 // Load All News
 async function loadAdminNews() {
-    newsList.innerHTML = "<p>Loading news...</p>";
+  newsList.innerHTML = "<p>Loading news...</p>";
 
-    try {
-        const result = await apiRequest(API_URL);
+  try {
+    const result = await apiRequest(API_URL);
 
-        if (!result.data || result.data.length === 0) {
-            newsList.innerHTML = "<p>No news available.</p>";
-            return;
-        }
+    if (!result.data || result.data.length === 0) {
+      newsList.innerHTML = "<p>No news available.</p>";
+      return;
+    }
 
-        newsList.innerHTML = result.data.map(news => `
+    newsList.innerHTML = result.data
+      .map(
+        (news) => `
             <div class="admin-news-card">
                 <h3>${escapeHTML(news.title)}</h3>
                 <p>Category: ${escapeHTML(news.category)}</p>
@@ -66,117 +67,119 @@ async function loadAdminNews() {
                 <button class="edit-btn" data-id="${news._id}">Edit</button>
                 <button class="delete-btn" data-id="${news._id}">Delete</button>
             </div>
-        `).join("");
-
-    } catch (error) {
-        newsList.textContent = error.message;
-    }
+        `,
+      )
+      .join("");
+  } catch (error) {
+    newsList.textContent = error.message;
+  }
 }
 
 // Protect against HTML injection in displayed text
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+        "'": "&#39;",
+      })[char],
+  );
 }
 
 // Add or Update News
 newsForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+  event.preventDefault();
 
-    const id = newsId.value;
+  const id = newsId.value;
 
-    const newsData = {
-        title: title.value.trim(),
-        category: category.value,
-        image: image.value.trim(),
-        description: description.value.trim()
-    };
+  const newsData = {
+    title: title.value.trim(),
+    category: category.value,
+    image: image.value.trim(),
+    description: description.value.trim(),
+  };
 
-    try {
-        const url = id ? `${API_URL}/${id}` : API_URL;
-        const method = id ? "PUT" : "POST";
+  try {
+    const url = id ? `${API_URL}/${id}` : API_URL;
+    const method = id ? "PUT" : "POST";
 
-        await apiRequest(url, {
-            method: method,
-            body: JSON.stringify(newsData)
-        });
+    await apiRequest(url, {
+      method: method,
+      body: JSON.stringify(newsData),
+    });
 
-        message.style.color = "green";
-        message.textContent = id
-            ? "News updated successfully!"
-            : "News added successfully!";
+    message.style.color = "green";
+    message.textContent = id
+      ? "News updated successfully!"
+      : "News added successfully!";
 
-        resetForm();
-        loadAdminNews();
-
-    } catch (error) {
-        message.style.color = "red";
-        message.textContent = error.message;
-    }
+    resetForm();
+    loadAdminNews();
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent = error.message;
+  }
 });
 
 // Edit or Delete News
 newsList.addEventListener("click", async function (event) {
-    const id = event.target.dataset.id;
+  const id = event.target.dataset.id;
 
-    if (!id) return;
+  if (!id) return;
 
-    if (event.target.classList.contains("edit-btn")) {
-        try {
-            const result = await apiRequest(`${API_URL}/${id}`);
-            const news = result.data;
+  if (event.target.classList.contains("edit-btn")) {
+    try {
+      const result = await apiRequest(`${API_URL}/${id}`);
+      const news = result.data;
 
-            newsId.value = news._id;
-            title.value = news.title;
-            category.value = news.category;
-            image.value = news.image;
-            description.value = news.description;
+      newsId.value = news._id;
+      title.value = news.title;
+      category.value = news.category;
+      image.value = news.image;
+      description.value = news.description;
 
-            document.getElementById("formTitle").textContent = "Edit News";
-            submitBtn.textContent = "Update News";
-            cancelBtn.hidden = false;
+      document.getElementById("formTitle").textContent = "Edit News";
+      submitBtn.textContent = "Update News";
+      cancelBtn.hidden = false;
 
-            window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = error.message;
+    }
+  }
 
-        } catch (error) {
-            message.style.color = "red";
-            message.textContent = error.message;
-        }
+  if (event.target.classList.contains("delete-btn")) {
+    if (!confirm("Are you sure you want to delete this news?")) {
+      return;
     }
 
-    if (event.target.classList.contains("delete-btn")) {
-        if (!confirm("Are you sure you want to delete this news?")) {
-            return;
-        }
+    try {
+      await apiRequest(`${API_URL}/${id}`, {
+        method: "DELETE",
+      });
 
-        try {
-            await apiRequest(`${API_URL}/${id}`, {
-                method: "DELETE"
-            });
-
-            message.style.color = "green";
-            message.textContent = "News deleted successfully!";
-            loadAdminNews();
-
-        } catch (error) {
-            message.style.color = "red";
-            message.textContent = error.message;
-        }
+      message.style.color = "green";
+      message.textContent = "News deleted successfully!";
+      loadAdminNews();
+    } catch (error) {
+      message.style.color = "red";
+      message.textContent = error.message;
     }
+  }
 });
 
 // Reset Form
 function resetForm() {
-    newsForm.reset();
-    newsId.value = "";
-    document.getElementById("formTitle").textContent = "Add New News";
-    submitBtn.textContent = "Add News";
-    cancelBtn.hidden = true;
+  newsForm.reset();
+  newsId.value = "";
+  document.getElementById("formTitle").textContent = "Add New News";
+  submitBtn.textContent = "Add News";
+  cancelBtn.hidden = true;
 }
 
 // Cancel Edit
@@ -184,13 +187,12 @@ cancelBtn.addEventListener("click", resetForm);
 
 // Logout
 document.getElementById("logoutBtn").addEventListener("click", function () {
-    localStorage.removeItem("adminToken");
-    window.location.href = "index.html";
+  localStorage.removeItem("adminToken");
+  window.location.href = "index.html";
 });
 
 // Initial Load
 loadAdminNews();
-
 
 // MATCH UPDATES API
 const MATCH_API_URL = "https://sportszone-eiai.onrender.com/api/matches";
@@ -213,17 +215,19 @@ const matchCancelBtn = document.getElementById("matchCancelBtn");
 
 // Load Matches
 async function loadAdminMatches() {
-    matchList.innerHTML = "<p>Loading matches...</p>";
+  matchList.innerHTML = "<p>Loading matches...</p>";
 
-    try {
-        const result = await apiRequest(MATCH_API_URL);
+  try {
+    const result = await apiRequest(MATCH_API_URL);
 
-        if (!result.data || result.data.length === 0) {
-            matchList.innerHTML = "<p>No matches available.</p>";
-            return;
-        }
+    if (!result.data || result.data.length === 0) {
+      matchList.innerHTML = "<p>No matches available.</p>";
+      return;
+    }
 
-        matchList.innerHTML = result.data.map(match => `
+    matchList.innerHTML = result.data
+      .map(
+        (match) => `
             <div class="admin-news-card">
                 <h3>${escapeHTML(match.sport)}: ${escapeHTML(match.team1Name)} vs ${escapeHTML(match.team2Name)}</h3>
                 <p>${escapeHTML(match.team1Score)} - ${escapeHTML(match.team2Score)}</p>
@@ -232,106 +236,105 @@ async function loadAdminMatches() {
                 <button class="match-edit-btn" data-id="${match._id}">Edit</button>
                 <button class="match-delete-btn" data-id="${match._id}">Delete</button>
             </div>
-        `).join("");
-
-    } catch (error) {
-        matchList.textContent = error.message;
-    }
+        `,
+      )
+      .join("");
+  } catch (error) {
+    matchList.textContent = error.message;
+  }
 }
 
 // Add or Update Match
 matchForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+  event.preventDefault();
 
-    const id = matchId.value;
+  const id = matchId.value;
 
-    const matchData = {
-        sport: sport.value,
-        team1Name: team1Name.value.trim(),
-        team2Name: team2Name.value.trim(),
-        team1Score: team1Score.value.trim(),
-        team2Score: team2Score.value.trim(),
-        matchTime: matchTime.value.trim(),
-        status: matchStatus.value
-    };
+  const matchData = {
+    sport: sport.value,
+    team1Name: team1Name.value.trim(),
+    team2Name: team2Name.value.trim(),
+    team1Score: team1Score.value.trim(),
+    team2Score: team2Score.value.trim(),
+    matchTime: matchTime.value.trim(),
+    status: matchStatus.value,
+  };
 
-    try {
-        const url = id ? `${MATCH_API_URL}/${id}` : MATCH_API_URL;
-        const method = id ? "PUT" : "POST";
+  try {
+    const url = id ? `${MATCH_API_URL}/${id}` : MATCH_API_URL;
+    const method = id ? "PUT" : "POST";
 
-        await apiRequest(url, {
-            method,
-            body: JSON.stringify(matchData)
-        });
+    await apiRequest(url, {
+      method,
+      body: JSON.stringify(matchData),
+    });
 
-        matchMessage.style.color = "green";
-        matchMessage.textContent = id
-            ? "Match updated successfully!"
-            : "Match added successfully!";
+    matchMessage.style.color = "green";
+    matchMessage.textContent = id
+      ? "Match updated successfully!"
+      : "Match added successfully!";
 
-        resetMatchForm();
-        loadAdminMatches();
-
-    } catch (error) {
-        matchMessage.style.color = "red";
-        matchMessage.textContent = error.message;
-    }
+    resetMatchForm();
+    loadAdminMatches();
+  } catch (error) {
+    matchMessage.style.color = "red";
+    matchMessage.textContent = error.message;
+  }
 });
 
 // Edit or Delete Match
 matchList.addEventListener("click", async function (event) {
-    const id = event.target.dataset.id;
+  const id = event.target.dataset.id;
 
-    if (!id) return;
+  if (!id) return;
 
-    if (event.target.classList.contains("match-edit-btn")) {
-        const result = await apiRequest(MATCH_API_URL);
-        const match = result.data.find(item => item._id === id);
+  if (event.target.classList.contains("match-edit-btn")) {
+    const result = await apiRequest(MATCH_API_URL);
+    const match = result.data.find((item) => item._id === id);
 
-        if (!match) return;
+    if (!match) return;
 
-        matchId.value = match._id;
-        sport.value = match.sport;
-        team1Name.value = match.team1Name;
-        team2Name.value = match.team2Name;
-        team1Score.value = match.team1Score;
-        team2Score.value = match.team2Score;
-        matchTime.value = match.matchTime;
-        matchStatus.value = match.status;
+    matchId.value = match._id;
+    sport.value = match.sport;
+    team1Name.value = match.team1Name;
+    team2Name.value = match.team2Name;
+    team1Score.value = match.team1Score;
+    team2Score.value = match.team2Score;
+    matchTime.value = match.matchTime;
+    matchStatus.value = match.status;
 
-        document.getElementById("matchFormTitle").textContent = "Edit Match";
-        matchSubmitBtn.textContent = "Update Match";
-        matchCancelBtn.hidden = false;
+    document.getElementById("matchFormTitle").textContent = "Edit Match";
+    matchSubmitBtn.textContent = "Update Match";
+    matchCancelBtn.hidden = false;
 
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (event.target.classList.contains("match-delete-btn")) {
+    if (!confirm("Are you sure you want to delete this match?")) return;
+
+    try {
+      await apiRequest(`${MATCH_API_URL}/${id}`, {
+        method: "DELETE",
+      });
+
+      matchMessage.style.color = "green";
+      matchMessage.textContent = "Match deleted successfully!";
+      loadAdminMatches();
+    } catch (error) {
+      matchMessage.style.color = "red";
+      matchMessage.textContent = error.message;
     }
-
-    if (event.target.classList.contains("match-delete-btn")) {
-        if (!confirm("Are you sure you want to delete this match?")) return;
-
-        try {
-            await apiRequest(`${MATCH_API_URL}/${id}`, {
-                method: "DELETE"
-            });
-
-            matchMessage.style.color = "green";
-            matchMessage.textContent = "Match deleted successfully!";
-            loadAdminMatches();
-
-        } catch (error) {
-            matchMessage.style.color = "red";
-            matchMessage.textContent = error.message;
-        }
-    }
+  }
 });
 
 // Reset Match Form
 function resetMatchForm() {
-    matchForm.reset();
-    matchId.value = "";
-    document.getElementById("matchFormTitle").textContent = "Add New Match";
-    matchSubmitBtn.textContent = "Add Match";
-    matchCancelBtn.hidden = true;
+  matchForm.reset();
+  matchId.value = "";
+  document.getElementById("matchFormTitle").textContent = "Add New Match";
+  matchSubmitBtn.textContent = "Add Match";
+  matchCancelBtn.hidden = true;
 }
 
 matchCancelBtn.addEventListener("click", resetMatchForm);
@@ -341,25 +344,27 @@ loadAdminMatches();
 
 // DISCUSSION MANAGEMENT
 
-
-const DISCUSSION_API_URL = "https://sportszone-eiai.onrender.com/api/discussions";
+const DISCUSSION_API_URL =
+  "https://sportszone-eiai.onrender.com/api/discussions";
 
 const adminComments = document.getElementById("adminComments");
 const adminQuestions = document.getElementById("adminQuestions");
 
 // Load all comments and questions
 async function loadAdminDiscussions() {
-    adminComments.innerHTML = "<p>Loading comments...</p>";
-    adminQuestions.innerHTML = "<p>Loading questions...</p>";
+  adminComments.innerHTML = "<p>Loading comments...</p>";
+  adminQuestions.innerHTML = "<p>Loading questions...</p>";
 
-    try {
-        const result = await apiRequest(`${DISCUSSION_API_URL}/admin/all`);
+  try {
+    const result = await apiRequest(`${DISCUSSION_API_URL}/admin/all`);
 
-        // Display Comments
-        if (!result.comments || result.comments.length === 0) {
-            adminComments.innerHTML = "<p>No comments available.</p>";
-        } else {
-            adminComments.innerHTML = result.comments.map(comment => `
+    // Display Comments
+    if (!result.comments || result.comments.length === 0) {
+      adminComments.innerHTML = "<p>No comments available.</p>";
+    } else {
+      adminComments.innerHTML = result.comments
+        .map(
+          (comment) => `
                 <div class="admin-news-card">
                     <h3>${escapeHTML(comment.name)}</h3>
                     <p><strong>Match:</strong> ${escapeHTML(comment.matchId?.team1Name || "")} vs ${escapeHTML(comment.matchId?.team2Name || "")}</p>
@@ -375,23 +380,31 @@ async function loadAdminDiscussions() {
                         Delete Comment
                     </button>
                 </div>
-            `).join("");
-        }
+            `,
+        )
+        .join("");
+    }
 
-        // Display Questions
-        if (!result.questions || result.questions.length === 0) {
-            adminQuestions.innerHTML = "<p>No questions available.</p>";
-        } else {
-            adminQuestions.innerHTML = result.questions.map(question => `
+    // Display Questions
+    if (!result.questions || result.questions.length === 0) {
+      adminQuestions.innerHTML = "<p>No questions available.</p>";
+    } else {
+      adminQuestions.innerHTML = result.questions
+        .map(
+          (question) => `
                 <div class="admin-news-card">
                     <h3>${escapeHTML(question.name)}</h3>
                     <p><strong>Match:</strong> ${escapeHTML(question.matchId?.team1Name || "")} vs ${escapeHTML(question.matchId?.team2Name || "")}</p>
                     <p><strong>Question:</strong> ${escapeHTML(question.question)}</p>
 
                     <div>
-                        ${(question.answers || []).map(answer => `
+                        ${(question.answers || [])
+                          .map(
+                            (answer) => `
                             <p><strong>Admin Answer:</strong> ${escapeHTML(answer.answer)}</p>
-                        `).join("")}
+                        `,
+                          )
+                          .join("")}
                     </div>
 
                     <form class="admin-answer-form" data-id="${question._id}">
@@ -404,99 +417,92 @@ async function loadAdminDiscussions() {
                         
                     </form>
                 </div>
-            `).join("");
-        }
-
-    } catch (error) {
-        adminComments.textContent = error.message;
-        adminQuestions.textContent = error.message;
+            `,
+        )
+        .join("");
     }
+  } catch (error) {
+    adminComments.textContent = error.message;
+    adminQuestions.textContent = error.message;
+  }
 }
 
 // Reply to comment / Answer question / Delete comment
 document.addEventListener("submit", async function (event) {
-    if (
-        !event.target.classList.contains("admin-reply-form") &&
-        !event.target.classList.contains("admin-answer-form")
-    ) return;
+  if (
+    !event.target.classList.contains("admin-reply-form") &&
+    !event.target.classList.contains("admin-answer-form")
+  )
+    return;
 
-    event.preventDefault();
+  event.preventDefault();
 
-    const form = event.target;
-    const id = form.dataset.id;
-    const isReply = form.classList.contains("admin-reply-form");
+  const form = event.target;
+  const id = form.dataset.id;
+  const isReply = form.classList.contains("admin-reply-form");
 
-    const value = new FormData(form).get(isReply ? "reply" : "answer");
+  const value = new FormData(form).get(isReply ? "reply" : "answer");
 
-    try {
-        const url = isReply
-            ? `${DISCUSSION_API_URL}/admin/comments/${id}/reply`
-            : `${DISCUSSION_API_URL}/admin/questions/${id}/answer`;
+  try {
+    const url = isReply
+      ? `${DISCUSSION_API_URL}/admin/comments/${id}/reply`
+      : `${DISCUSSION_API_URL}/admin/questions/${id}/answer`;
 
-        await apiRequest(url, {
-            method: "POST",
-            body: JSON.stringify({
-                [isReply ? "reply" : "answer"]: value
-            })
-        });
+    await apiRequest(url, {
+      method: "POST",
+      body: JSON.stringify({
+        [isReply ? "reply" : "answer"]: value,
+      }),
+    });
 
-        alert(isReply ? "Reply sent successfully!" : "Answer sent successfully!");
-        loadAdminDiscussions();
-
-    } catch (error) {
-        alert(error.message);
-    }
+    alert(isReply ? "Reply sent successfully!" : "Answer sent successfully!");
+    loadAdminDiscussions();
+  } catch (error) {
+    alert(error.message);
+  }
 });
 
 document.addEventListener("click", async function (event) {
-    if (!event.target.classList.contains("discussion-delete-btn")) return;
+  if (!event.target.classList.contains("discussion-delete-btn")) return;
 
-    const id = event.target.dataset.id;
+  const id = event.target.dataset.id;
 
-    if (!confirm("Are you sure you want to delete this comment?")) return;
+  if (!confirm("Are you sure you want to delete this comment?")) return;
 
-    try {
-        await apiRequest(`${DISCUSSION_API_URL}/admin/comments/${id}`, {
-            method: "DELETE"
-        });
+  try {
+    await apiRequest(`${DISCUSSION_API_URL}/admin/comments/${id}`, {
+      method: "DELETE",
+    });
 
-        alert("Comment deleted successfully!");
-        loadAdminDiscussions();
-
-    } catch (error) {
-        alert(error.message);
-    }
+    alert("Comment deleted successfully!");
+    loadAdminDiscussions();
+  } catch (error) {
+    alert(error.message);
+  }
 });
-
-
 
 // Delete Question
 document.addEventListener("click", async function (event) {
-    if (!event.target.classList.contains("question-delete-btn")) return;
+  if (!event.target.classList.contains("question-delete-btn")) return;
 
-    const id = event.target.dataset.id;
+  const id = event.target.dataset.id;
 
-    if (!confirm("Are you sure you want to delete this question?")) return;
+  if (!confirm("Are you sure you want to delete this question?")) return;
 
-    try {
-        await apiRequest(`${DISCUSSION_API_URL}/admin/questions/${id}`, {
-            method: "DELETE"
-        });
+  try {
+    await apiRequest(`${DISCUSSION_API_URL}/admin/questions/${id}`, {
+      method: "DELETE",
+    });
 
-        alert("Question deleted successfully!");
-        loadAdminDiscussions();
-
-    } catch (error) {
-        alert(error.message);
-    }
+    alert("Question deleted successfully!");
+    loadAdminDiscussions();
+  } catch (error) {
+    alert(error.message);
+  }
 });
 
 // Load discussions
 loadAdminDiscussions();
-
-
-
-
 
 // =====================================
 // SPORTS CATEGORIES MANAGEMENT
@@ -514,16 +520,18 @@ const adminCategoryList = document.getElementById("adminCategoryList");
 
 // Load categories and update News dropdown
 async function loadAdminCategories() {
-    adminCategoryList.innerHTML = "<p>Loading categories...</p>";
+  adminCategoryList.innerHTML = "<p>Loading categories...</p>";
 
-    try {
-        const result = await apiRequest(CATEGORY_API_URL);
-        const categories = result.data || [];
+  try {
+    const result = await apiRequest(CATEGORY_API_URL);
+    const categories = result.data || [];
 
-        if (categories.length === 0) {
-            adminCategoryList.innerHTML = "<p>No categories available.</p>";
-        } else {
-            adminCategoryList.innerHTML = categories.map(item => `
+    if (categories.length === 0) {
+      adminCategoryList.innerHTML = "<p>No categories available.</p>";
+    } else {
+      adminCategoryList.innerHTML = categories
+        .map(
+          (item) => `
                 <div class="admin-news-card">
                     <h3>${escapeHTML(item.name)}</h3>
                     <button type="button" class="category-edit-btn" data-id="${item._id}">
@@ -533,118 +541,113 @@ async function loadAdminCategories() {
                         Delete
                     </button>
                 </div>
-            `).join("");
-        }
-
-        const selectedCategory = category.value;
-
-        category.innerHTML = '<option value="">Select Category</option>';
-
-        categories.forEach(item => {
-            const option = document.createElement("option");
-            option.value = item.name;
-            option.textContent = item.name;
-            category.appendChild(option);
-        });
-
-        if (categories.some(item => item.name === selectedCategory)) {
-            category.value = selectedCategory;
-        }
-
-    } catch (error) {
-        adminCategoryList.textContent = error.message;
-        categoryMessage.style.color = "red";
-        categoryMessage.textContent = error.message;
+            `,
+        )
+        .join("");
     }
+
+    const selectedCategory = category.value;
+
+    category.innerHTML = '<option value="">Select Category</option>';
+
+    categories.forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.name;
+      option.textContent = item.name;
+      category.appendChild(option);
+    });
+
+    if (categories.some((item) => item.name === selectedCategory)) {
+      category.value = selectedCategory;
+    }
+  } catch (error) {
+    adminCategoryList.textContent = error.message;
+    categoryMessage.style.color = "red";
+    categoryMessage.textContent = error.message;
+  }
 }
 
 // Add or Update Category
-categoryForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
+categoryForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
 
-    const id = categoryId.value;
-    const name = categoryName.value.trim();
+  const id = categoryId.value;
+  const name = categoryName.value.trim();
 
-    try {
-        await apiRequest(
-            id ? `${CATEGORY_API_URL}/${id}` : CATEGORY_API_URL,
-            {
-                method: id ? "PUT" : "POST",
-                body: JSON.stringify({ name })
-            }
-        );
+  try {
+    await apiRequest(id ? `${CATEGORY_API_URL}/${id}` : CATEGORY_API_URL, {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify({ name }),
+    });
 
-        categoryMessage.style.color = "green";
-        categoryMessage.textContent = id
-            ? "Category updated successfully!"
-            : "Category added successfully!";
+    categoryMessage.style.color = "green";
+    categoryMessage.textContent = id
+      ? "Category updated successfully!"
+      : "Category added successfully!";
 
-        resetCategoryForm();
-        await loadAdminCategories();
-        await loadAdminNews();
-
-    } catch (error) {
-        categoryMessage.style.color = "red";
-        categoryMessage.textContent = error.message;
-    }
+    resetCategoryForm();
+    await loadAdminCategories();
+    await loadAdminNews();
+  } catch (error) {
+    categoryMessage.style.color = "red";
+    categoryMessage.textContent = error.message;
+  }
 });
 
 // Edit or Delete Category
-adminCategoryList.addEventListener("click", async function(event) {
-    const id = event.target.dataset.id;
+adminCategoryList.addEventListener("click", async function (event) {
+  const id = event.target.dataset.id;
 
-    if (!id) return;
+  if (!id) return;
 
-    if (event.target.classList.contains("category-edit-btn")) {
-        try {
-            const result = await apiRequest(CATEGORY_API_URL);
-            const item = result.data.find(category => category._id === id);
+  if (event.target.classList.contains("category-edit-btn")) {
+    try {
+      const result = await apiRequest(CATEGORY_API_URL);
+      const item = result.data.find((category) => category._id === id);
 
-            if (!item) return;
+      if (!item) return;
 
-            categoryId.value = item._id;
-            categoryName.value = item.name;
-            categorySubmitBtn.textContent = "Update Category";
-            categoryCancelBtn.hidden = false;
+      categoryId.value = item._id;
+      categoryName.value = item.name;
+      categorySubmitBtn.textContent = "Update Category";
+      categoryCancelBtn.hidden = false;
 
-            categoryName.focus();
+      categoryName.focus();
+    } catch (error) {
+      categoryMessage.style.color = "red";
+      categoryMessage.textContent = error.message;
+    }
+  }
 
-        } catch (error) {
-            categoryMessage.style.color = "red";
-            categoryMessage.textContent = error.message;
-        }
+  if (event.target.classList.contains("category-delete-btn")) {
+    if (!confirm("Are you sure you want to delete this category?")) {
+      return;
     }
 
-    if (event.target.classList.contains("category-delete-btn")) {
-        if (!confirm("Are you sure you want to delete this category?")) {
-            return;
-        }
+    try {
+      await apiRequest(`${CATEGORY_API_URL}/${id}`, {
+        method: "DELETE",
+      });
 
-        try {
-            await apiRequest(`${CATEGORY_API_URL}/${id}`, {
-                method: "DELETE"
-            });
+      categoryMessage.style.color = "green";
+      categoryMessage.textContent = "Category deleted successfully!";
 
-            categoryMessage.style.color = "green";
-            categoryMessage.textContent = "Category deleted successfully!";
-
-            resetCategoryForm();
-            await loadAdminCategories();
-            await loadAdminNews();
-
-        } catch (error) {
-            categoryMessage.style.color = "red";
-            categoryMessage.textContent = error.message;
-        }
+      resetCategoryForm();
+      await loadAdminCategories();
+      await loadAdminNews();
+    } catch (error) {
+      categoryMessage.style.color = "red";
+      categoryMessage.textContent = error.message;
     }
+  }
 });
 
 // Reset Category Form
 function resetCategoryForm() {
-    categoryForm.reset();
-    categoryId.value = "";
-    categorySubmitBtn.textContent = "Add Category";
-    categoryCancelBtn.hidden = true;
+  categoryForm.reset();
+  categoryId.value = "";
+  categorySubmitBtn.textContent = "Add Category";
+  categoryCancelBtn.hidden = true;
 }
 
 // Cancel Category Edit
@@ -653,10 +656,7 @@ categoryCancelBtn.addEventListener("click", resetCategoryForm);
 // Initial Category Load
 loadAdminCategories();
 
-
-
 // POLL MANAGEMENT
-
 
 const POLL_API_URL = "https://sportszone-eiai.onrender.com/api/polls";
 
@@ -670,43 +670,46 @@ const pollSubmitBtn = document.getElementById("pollSubmitBtn");
 const addPollOptionBtn = document.getElementById("addPollOptionBtn");
 const extraPollOptions = document.getElementById("extraPollOptions");
 
-
 // Add More Voting Options
 addPollOptionBtn.addEventListener("click", function () {
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "poll-option";
-    input.placeholder = "Enter another option";
-    input.required = true;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "poll-option";
+  input.placeholder = "Enter another option";
+  input.required = true;
 
-    extraPollOptions.appendChild(input);
+  extraPollOptions.appendChild(input);
 });
-    // Load Polls and Results
+// Load Polls and Results
 async function loadAdminPolls() {
-    adminPollList.innerHTML = "<p>Loading polls...</p>";
+  adminPollList.innerHTML = "<p>Loading polls...</p>";
 
-    try {
-        const result = await apiRequest(POLL_API_URL);
-        const polls = result.data || [];
+  try {
+    const result = await apiRequest(POLL_API_URL);
+    const polls = result.data || [];
 
-        if (polls.length === 0) {
-            adminPollList.innerHTML = "<p>No polls available.</p>";
-            return;
-        }
+    if (polls.length === 0) {
+      adminPollList.innerHTML = "<p>No polls available.</p>";
+      return;
+    }
 
-        adminPollList.innerHTML = polls.map(poll => {
-            const totalVotes = poll.options.reduce(
-                (total, option) => total + option.votes, 0
-            );
+    adminPollList.innerHTML = polls
+      .map((poll) => {
+        const totalVotes = poll.options.reduce(
+          (total, option) => total + option.votes,
+          0,
+        );
 
-            return `
+        return `
                 <div class="admin-news-card">
                     <h3>${escapeHTML(poll.question)}</h3>
                     <p>Poll Date: ${new Date(poll.pollDate).toLocaleString("en-IN")}</p>
                     <p>Total Votes: ${totalVotes}</p>
 
-                    ${poll.options.map(option => {
-                        const percentage = totalVotes > 0
+                    ${poll.options
+                      .map((option) => {
+                        const percentage =
+                          totalVotes > 0
                             ? Math.round((option.votes / totalVotes) * 100)
                             : 0;
 
@@ -714,80 +717,76 @@ async function loadAdminPolls() {
                             <p>${escapeHTML(option.text)} - ${option.votes} votes (${percentage}%)</p>
                             <progress value="${percentage}" max="100"></progress>
                         `;
-                    }).join("")}
+                      })
+                      .join("")}
 
                     <button type="button" class="poll-delete-btn" data-id="${poll._id}">
                         Delete Poll
                     </button>
                 </div>
             `;
-        }).join("");
-
-    } catch (error) {
-        adminPollList.textContent = error.message;
-    }
+      })
+      .join("");
+  } catch (error) {
+    adminPollList.textContent = error.message;
+  }
 }
 
 // Create Poll
 pollForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+  event.preventDefault();
 
-    const options = Array.from(
-        pollForm.querySelectorAll(".poll-option")
-    )
-    .map(input => input.value.trim())
+  const options = Array.from(pollForm.querySelectorAll(".poll-option"))
+    .map((input) => input.value.trim())
     .filter(Boolean);
 
-    const question = pollQuestion.value.trim();
-    const selectedPollDate = pollDate.value;
+  const question = pollQuestion.value.trim();
+  const selectedPollDate = pollDate.value;
 
-    if (options.length < 2) {
-        pollMessage.textContent = "At least 2 options are required.";
-        return;
-    }
+  if (options.length < 2) {
+    pollMessage.textContent = "At least 2 options are required.";
+    return;
+  }
 
-    try {
-        await apiRequest(POLL_API_URL, {
-            method: "POST",
-          body: JSON.stringify({
-    question,
-    options,
-    pollDate: selectedPollDate
-})
-        });
+  try {
+    await apiRequest(POLL_API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        question,
+        options,
+        pollDate: selectedPollDate,
+      }),
+    });
 
-        pollMessage.textContent = "Poll created successfully!";
-        pollForm.reset();
-        extraPollOptions.innerHTML = "";
-        pollId.value = "";
+    pollMessage.textContent = "Poll created successfully!";
+    pollForm.reset();
+    extraPollOptions.innerHTML = "";
+    pollId.value = "";
 
-        await loadAdminPolls();
-
-    } catch (error) {
-        pollMessage.textContent = error.message;
-    }
+    await loadAdminPolls();
+  } catch (error) {
+    pollMessage.textContent = error.message;
+  }
 });
-
 
 // Delete Poll
 adminPollList.addEventListener("click", async function (event) {
-    if (!event.target.classList.contains("poll-delete-btn")) return;
+  if (!event.target.classList.contains("poll-delete-btn")) return;
 
-    const id = event.target.dataset.id;
+  const id = event.target.dataset.id;
 
-    if (!confirm("Are you sure you want to delete this poll?")) return;
+  if (!confirm("Are you sure you want to delete this poll?")) return;
 
-    try {
-        await apiRequest(`${POLL_API_URL}/${id}`, {
-            method: "DELETE"
-        });
+  try {
+    await apiRequest(`${POLL_API_URL}/${id}`, {
+      method: "DELETE",
+    });
 
-        pollMessage.textContent = "Poll deleted successfully!";
-        await loadAdminPolls();
-
-    } catch (error) {
-        pollMessage.textContent = error.message;
-    }
+    pollMessage.textContent = "Poll deleted successfully!";
+    await loadAdminPolls();
+  } catch (error) {
+    pollMessage.textContent = error.message;
+  }
 });
 
 // Initial Poll Load
