@@ -652,3 +652,143 @@ categoryCancelBtn.addEventListener("click", resetCategoryForm);
 
 // Initial Category Load
 loadAdminCategories();
+
+
+
+// POLL MANAGEMENT
+
+
+const POLL_API_URL = "https://sportszone-eiai.onrender.com/api/polls";
+
+const pollForm = document.getElementById("pollForm");
+const pollId = document.getElementById("pollId");
+const pollQuestion = document.getElementById("pollQuestion");
+const pollDate = document.getElementById("pollDate");
+const pollMessage = document.getElementById("pollMessage");
+const adminPollList = document.getElementById("adminPollList");
+const pollSubmitBtn = document.getElementById("pollSubmitBtn");
+const addPollOptionBtn = document.getElementById("addPollOptionBtn");
+const extraPollOptions = document.getElementById("extraPollOptions");
+
+
+// Add More Voting Options
+addPollOptionBtn.addEventListener("click", function () {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "poll-option";
+    input.placeholder = "Enter another option";
+    input.required = true;
+
+    extraPollOptions.appendChild(input);
+});
+    // Load Polls and Results
+async function loadAdminPolls() {
+    adminPollList.innerHTML = "<p>Loading polls...</p>";
+
+    try {
+        const result = await apiRequest(POLL_API_URL);
+        const polls = result.data || [];
+
+        if (polls.length === 0) {
+            adminPollList.innerHTML = "<p>No polls available.</p>";
+            return;
+        }
+
+        adminPollList.innerHTML = polls.map(poll => {
+            const totalVotes = poll.options.reduce(
+                (total, option) => total + option.votes, 0
+            );
+
+            return `
+                <div class="admin-news-card">
+                    <h3>${escapeHTML(poll.question)}</h3>
+                    <p>Poll Date: ${new Date(poll.pollDate).toLocaleString("en-IN")}</p>
+                    <p>Total Votes: ${totalVotes}</p>
+
+                    ${poll.options.map(option => {
+                        const percentage = totalVotes > 0
+                            ? Math.round((option.votes / totalVotes) * 100)
+                            : 0;
+
+                        return `
+                            <p>${escapeHTML(option.text)} - ${option.votes} votes (${percentage}%)</p>
+                            <progress value="${percentage}" max="100"></progress>
+                        `;
+                    }).join("")}
+
+                    <button type="button" class="poll-delete-btn" data-id="${poll._id}">
+                        Delete Poll
+                    </button>
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        adminPollList.textContent = error.message;
+    }
+}
+
+// Create Poll
+pollForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const options = Array.from(
+        pollForm.querySelectorAll(".poll-option")
+    )
+    .map(input => input.value.trim())
+    .filter(Boolean);
+
+    const question = pollQuestion.value.trim();
+    const selectedPollDate = pollDate.value;
+
+    if (options.length < 2) {
+        pollMessage.textContent = "At least 2 options are required.";
+        return;
+    }
+
+    try {
+        await apiRequest(POLL_API_URL, {
+            method: "POST",
+          body: JSON.stringify({
+    question,
+    options,
+    pollDate: selectedPollDate
+})
+        });
+
+        pollMessage.textContent = "Poll created successfully!";
+        pollForm.reset();
+        extraPollOptions.innerHTML = "";
+        pollId.value = "";
+
+        await loadAdminPolls();
+
+    } catch (error) {
+        pollMessage.textContent = error.message;
+    }
+});
+
+
+// Delete Poll
+adminPollList.addEventListener("click", async function (event) {
+    if (!event.target.classList.contains("poll-delete-btn")) return;
+
+    const id = event.target.dataset.id;
+
+    if (!confirm("Are you sure you want to delete this poll?")) return;
+
+    try {
+        await apiRequest(`${POLL_API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        pollMessage.textContent = "Poll deleted successfully!";
+        await loadAdminPolls();
+
+    } catch (error) {
+        pollMessage.textContent = error.message;
+    }
+});
+
+// Initial Poll Load
+loadAdminPolls();

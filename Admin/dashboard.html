@@ -162,6 +162,66 @@
             </div>
         </section>
 
+
+
+<!-- POLL MANAGEMENT -->
+<section class="news-list-section" id="pollManagement">
+    <h2>Poll Management</h2>
+
+    <form id="pollForm">
+        <input type="hidden" id="pollId">
+
+        <label for="pollQuestion">Poll Question</label>
+        <input
+            type="text"
+            id="pollQuestion"
+            placeholder="Example: Who will win the next match?"
+            required
+        >
+
+        <label>Voting Options</label>
+        <input
+            type="text"
+            class="poll-option"
+            placeholder="Option 1"
+            required
+        >
+
+        <input
+            type="text"
+            class="poll-option"
+            placeholder="Option 2"
+            required
+        >
+
+<label for="pollDate">Poll Date & Time</label>
+<input
+    type="datetime-local"
+    id="pollDate"
+    required
+>
+
+        <div id="extraPollOptions"></div>
+
+        <button type="button" id="addPollOptionBtn">
+            + Add Another Option
+        </button>
+
+        <button type="submit" id="pollSubmitBtn">
+            Create Poll
+        </button>
+    </form>
+
+    <p id="pollMessage"></p>
+
+    <h3>Available Polls & Results</h3>
+    <div id="adminPollList">
+        <p>Loading polls...</p>
+    </div>
+</section>
+
+
+
     </main>
 
     <script src="dashboard.js"></script>

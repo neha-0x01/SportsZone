@@ -33,7 +33,7 @@ const adminRoutes = require("./routes/adminRoutes");
 const matchRoutes = require("./routes/matchRoutes");
 const discussionRoutes = require("./routes/discussionRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
-
+const pollRoutes = require("./routes/pollRoutes");
 
 
 app.use("/api/news", newsRoutes);
@@ -41,6 +41,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/discussions", discussionRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/polls", pollRoutes);
 
 // Home Route
 app.get("/", (req, res) => {

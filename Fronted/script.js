@@ -430,3 +430,102 @@ questionToggle.addEventListener("click", function () {
 }
 
 loadMatches();
+
+
+
+// =====================================
+// PUBLIC POLL MANAGEMENT
+// =====================================
+
+const POLL_API_URL = "https://sportszone-eiai.onrender.com/api/polls";
+
+
+async function loadPublicPolls() {
+    const pollList = document.getElementById("publicPollList");
+
+    if (!pollList) return;
+
+    try {
+        const response = await fetch(POLL_API_URL);
+        const result = await response.json();
+
+        if (!result.success || result.data.length === 0) {
+            pollList.innerHTML = "<p>No polls available yet.</p>";
+            return;
+        }
+
+        pollList.innerHTML = result.data.map(poll => `
+            <div class="public-poll-card">
+                <h3>${escapeHTML(poll.question)}</h3>
+                <p class="poll-date-time">
+    ${new Date(poll.pollDate).toLocaleString("en-IN")}
+</p>
+                ${poll.options.map(option => `
+                    <button type="button"
+                        class="poll-vote-btn"
+                        data-poll="${poll._id}"
+                        data-option="${option._id}">
+                        ${escapeHTML(option.text)}
+                    </button>
+                `).join("")}
+                <div class="poll-results">
+                    ${poll.options.map(option => `
+                        <p>${escapeHTML(option.text)}: ${option.votes} votes</p>
+                    `).join("")}
+                </div>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        pollList.innerHTML = "<p>Unable to load polls.</p>";
+        console.log(error);
+    }
+}
+
+loadPublicPolls();
+
+
+
+// =====================================
+// PUBLIC POLL VOTING
+// =====================================
+
+document.addEventListener("click", async function (event) {
+
+    if (!event.target.classList.contains("poll-vote-btn")) return;
+
+    const pollId = event.target.dataset.poll;
+    const optionId = event.target.dataset.option;
+
+    let voterId = localStorage.getItem("sportsZoneVoterId");
+
+    if (!voterId) {
+        voterId = crypto.randomUUID();
+        localStorage.setItem("sportsZoneVoterId", voterId);
+    }
+
+    try {
+        const response = await fetch(`${POLL_API_URL}/${pollId}/vote`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ optionId, voterId })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message);
+            return;
+        }
+
+        alert("Your vote submitted successfully!");
+
+        await loadPublicPolls();
+
+    } catch (error) {
+        alert("Unable to submit vote.");
+        console.log(error);
+    }
+});
