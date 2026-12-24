@@ -1227,6 +1227,8 @@ section {
     font-size: clamp(28px, 5vw, 45px);
     margin-bottom: 15px;
     line-height: 1.2;
+    color: #ffffff;
+    font-weight: 700;
 }
 
 .news-detail-date {
