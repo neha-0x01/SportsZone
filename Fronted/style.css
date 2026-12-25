@@ -3465,6 +3465,13 @@ footer a:hover,
   margin: 0;
 }
 
+
+/* MATCH HEADING */
+.match-category .match-card h3 {
+  margin: 5px 0 !important;
+  font-size: 17px !important;
+} 
+
 .match-category .team-overs {
   color: #9eafc5 !important;
   font-size: 11px;
@@ -3663,11 +3670,7 @@ footer a:hover,
   gap: 8px !important;
 }
 
-/* MATCH HEADING */
-.match-category .match-card h3 {
-  margin: 5px 0 !important;
-  font-size: 17px !important;
-}
+
 
 /* TEAM AND SCORE AREA */
 .match-category .match-card .match-teams {
@@ -3702,3 +3705,4 @@ footer a:hover,
 #heroLine3 {
   color: #ed4038 !important;
 }
+
