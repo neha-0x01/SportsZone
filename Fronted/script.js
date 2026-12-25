@@ -1,83 +1,137 @@
 // SPORTSZONE - FRONTEND JAVASCRIPT
 
-// 1. Search functionality
+// 1. SEARCH AND CATEGORY FUNCTIONALITY
+
+const searchInput = document.getElementById("searchInput");
 const searchBtn = document.getElementById("searchBtn");
-const header = document.querySelector(".header");
 
-const searchInput = document.createElement("input");
-searchInput.type = "text";
-searchInput.placeholder = "Search sports news...";
-searchInput.className = "search-input";
-searchInput.style.display = "none";
-
-if (header && searchBtn) {
-  header.appendChild(searchInput);
-
-  searchBtn.addEventListener("click", function () {
-    if (searchInput.style.display === "none") {
-      searchInput.style.display = "block";
-      searchInput.focus();
-    } else {
-      searchInput.style.display = "none";
-      searchInput.value = "";
-      filterNews();
-    }
-  });
-}
-// 2. Search news by title or description
+let selectedCategory = "all";
+let allNewsData = [];
 
 function filterNews() {
   const newsCards = document.querySelectorAll(".news-card");
   const searchValue = searchInput.value.toLowerCase().trim();
 
   newsCards.forEach(function (card) {
-    const cardText = card.innerText.toLowerCase();
-    const activeFilter = document.querySelector(".filter-btn.active");
-
-    const selectedCategory = activeFilter
-      ? activeFilter.dataset.category
-      : "all";
-
-    const matchesSearch = cardText.includes(searchValue);
+    const matchesSearch = card.innerText
+      .toLowerCase()
+      .includes(searchValue);
 
     const matchesCategory =
-      selectedCategory === "all" || card.dataset.category === selectedCategory;
+      selectedCategory === "all" ||
+      card.dataset.category === selectedCategory;
 
-    card.style.display = matchesSearch && matchesCategory ? "block" : "none";
+    card.style.display =
+      matchesSearch && matchesCategory ? "block" : "none";
+  });
+}
+
+
+// 2. SEARCH NEWS
+
+function runSearch() {
+  if (searchInput.value.trim() === "") {
+    searchInput.focus();
+    return;
+  }
+
+  const category = searchInput.value.trim().toLowerCase();
+
+  const filterButton = Array.from(
+    document.querySelectorAll(".filter-btn")
+  ).find(
+    (button) => button.dataset.category === category
+  );
+
+  if (filterButton) {
+    filterButton.click();
+  } else {
+    filterNews();
+  }
+
+  document.querySelector("#news").scrollIntoView({
+    behavior: "smooth"
   });
 }
 
 searchInput.addEventListener("input", filterNews);
 
-// 3. Category filter
-const filterButtons = document.querySelectorAll(".filter-btn");
-
-filterButtons.forEach(function (button) {
-  button.addEventListener("click", function () {
-    filterButtons.forEach(function (btn) {
-      btn.classList.remove("active");
-    });
-
-    button.classList.add("active");
-
-    filterNews();
-  });
+searchInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    runSearch();
+  }
 });
 
-// 4. Explore news button
+searchBtn.addEventListener("click", runSearch);
+
+
+// 3. CATEGORY FILTER
+
+document.addEventListener("click", function (event) {
+
+  const filterButton = event.target.closest(".filter-btn");
+
+  if (filterButton) {
+    selectedCategory = filterButton.dataset.category;
+
+    document.querySelectorAll(".filter-btn").forEach((button) => {
+      button.classList.toggle(
+        "active",
+        button === filterButton
+      );
+    });
+
+    filterNews();
+    return;
+  }
+
+  const sportCard = event.target.closest(".sport-category");
+
+  if (sportCard) {
+    event.preventDefault();
+
+    const category = sportCard.dataset.category;
+
+    const matchingNews = allNewsData.filter(
+      (news) =>
+        news.category.trim().toLowerCase() === category
+    );
+
+    if (matchingNews.length === 0) {
+      return;
+    }
+
+    selectedCategory = category;
+
+    document.querySelectorAll(".filter-btn").forEach((button) => {
+      button.classList.toggle(
+        "active",
+        button.dataset.category === category
+      );
+    });
+
+    filterNews();
+
+    document.querySelector("#news").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+});
+
+
+// 4. EXPLORE NEWS BUTTON
+
 const exploreButton = document.querySelector(".hero-btn");
 
 if (exploreButton) {
   exploreButton.addEventListener("click", function () {
-    const newsSection = document.querySelector("#news");
-
-    if (newsSection) {
-      newsSection.scrollIntoView({
-        behavior: "smooth",
-      });
-    }
+    document.querySelector("#news").scrollIntoView({
+      behavior: "smooth"
+    });
   });
 }
+
 // 5. Website loaded message
 console.log("SportsZone website loaded successfully!");
 
@@ -133,6 +187,7 @@ if (newsDetail) {
   loadNewsDetails();
 }
 
+
 // Load news from MongoDB
 async function loadNews() {
   const newsGrid = document.getElementById("newsGrid");
@@ -143,35 +198,119 @@ async function loadNews() {
     const response = await fetch(API_URL);
     const result = await response.json();
 
-    if (result.success && result.data.length > 0) {
-      newsGrid.innerHTML = result.data
-        .map(
-          (news) => `
-                <article class="news-card" data-category="${news.category.toLowerCase()}">
-                    <div class="news-image ${news.category.toLowerCase()}-image"
-                         style="background-image: url('${news.image}')"></div>
+    if (!response.ok || !result.success || !Array.isArray(result.data)) {
+      throw new Error("Unable to load news");
+    }
 
-                    <div class="news-content">
-                        <span>${news.category.toUpperCase()}</span>
-                        <h3>${news.title}</h3>
-                        <p>${news.description}</p>
-                        <a href="news-details.html?id=${news._id}">Read More →</a>
-                    </div>
-                </article>
-            `,
-        )
+    allNewsData = result.data;
+
+    if (allNewsData.length > 0) {
+      newsGrid.innerHTML = allNewsData
+        .map((news) => {
+          const category = String(news.category || "").trim().toLowerCase();
+
+          return `
+            <article class="news-card" data-category="${escapeHTML(category)}">
+              <div class="news-image ${escapeHTML(category)}-image"
+                   style="background-image: url('${escapeHTML(news.image || "")}')"></div>
+
+              <div class="news-content">
+                <span>${escapeHTML(news.category.toUpperCase())}</span>
+                <h3>${escapeHTML(news.title)}</h3>
+                <p>${escapeHTML(news.description)}</p>
+                <a href="news-details.html?id=${encodeURIComponent(news._id)}">Read More →</a>
+              </div>
+            </article>
+          `;
+        })
         .join("");
     } else {
       newsGrid.innerHTML = "<p>No news available yet.</p>";
     }
+
   } catch (error) {
     console.log("Error loading news:", error);
     newsGrid.innerHTML = "<p>Unable to load news. Please try again.</p>";
   }
 }
 
-// Load news when page opens
-loadNews();
+
+// Load categories added from Admin Panel
+async function loadCategories() {
+  const CATEGORY_API_URL =
+    "https://sportszone-eiai.onrender.com/api/categories";
+
+  const sportsGrid = document.querySelector(".sports-grid");
+  const newsFilters = document.querySelector(".news-filters");
+
+  if (!sportsGrid || !newsFilters) return;
+
+  try {
+    const response = await fetch(CATEGORY_API_URL);
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !Array.isArray(result.data)) {
+      throw new Error("Unable to load categories");
+    }
+
+    const categories = result.data;
+
+    const categoryIcons = {
+      cricket: "🏏",
+      football: "⚽",
+      basketball: "🏀",
+      tennis: "🎾",
+      badminton: "🏸",
+      hockey: "🏑",
+      volleyball: "🏐"
+    };
+
+    // Show categories in Sports Categories section
+    sportsGrid.innerHTML = categories.map((item) => {
+      const name = String(item.name || "").trim();
+      const category = name.toLowerCase();
+      const icon = categoryIcons[category] || "🏆";
+
+      return `
+        <a href="#news" class="sport-category"
+           data-category="${escapeHTML(category)}">
+          <span class="sport-icon">${icon}</span>
+          <h3>${escapeHTML(name)}</h3>
+          <p>Scores, news & updates</p>
+        </a>
+      `;
+    }).join("");
+
+    // Show dynamic category filter buttons
+    newsFilters.innerHTML = `
+      <button class="filter-btn active" data-category="all">All</button>
+      ${categories.map((item) => {
+        const name = String(item.name || "").trim();
+        const category = name.toLowerCase();
+
+        return `
+          <button class="filter-btn"
+                  data-category="${escapeHTML(category)}">
+            ${escapeHTML(name)}
+          </button>
+        `;
+      }).join("")}
+    `;
+
+  } catch (error) {
+    console.log("Error loading categories:", error);
+  }
+}
+
+
+// Load news first, then categories
+async function initializeNewsAndCategories() {
+  await loadNews();
+  await loadCategories();
+}
+
+initializeNewsAndCategories();
+;
 
 // MATCH CENTRE - LOAD MATCHES FROM MONGODB
 
@@ -179,51 +318,158 @@ const MATCH_API_URL = "https://sportszone-eiai.onrender.com/api/matches";
 const DISCUSSION_API_URL =
   "https://sportszone-eiai.onrender.com/api/discussions";
 
-async function loadMatches() {
-  const matchGrid = document.getElementById("matchGrid");
 
-  if (!matchGrid) return;
+
+async function loadMatches() {
+  const upcomingGrid = document.getElementById("upcomingMatchGrid");
+  const liveGrid = document.getElementById("liveMatchGrid");
+  const finishedGrid = document.getElementById("finishedMatchGrid");
+
+  if (!upcomingGrid || !liveGrid || !finishedGrid) return;
 
   try {
     const response = await fetch(MATCH_API_URL);
     const result = await response.json();
 
-    if (result.success && result.data.length > 0) {
-      matchGrid.innerHTML = result.data
-        .map(
-          (match) => `
-        <div class="score-card">
-            <span class="sport-name">${match.sport.toUpperCase()}</span>
-
-            <h3>${match.team1Name} <span>vs</span> ${match.team2Name}</h3>
-
-            <div class="score">
-                ${match.team1Score} - ${match.team2Score}
-            </div>
-
-            <p>
-                ${match.matchTime ? match.matchTime + " · " : ""}
-                ${match.status}
-            </p>
-
-            <div class="discussion-section" id="discussion-${match._id}">
-                <h3>Comments</h3>
-                <p>Loading comments...</p>
-            </div>
-        </div>
-    `,
-        )
-        .join("");
-
-      result.data.forEach((match) => loadDiscussions(match._id));
-    } else {
-      matchGrid.innerHTML = "<p>No match updates available yet.</p>";
+    if (!response.ok || !result.success || !Array.isArray(result.data)) {
+      throw new Error("Unable to load matches");
     }
+
+    const matches = result.data;
+
+    const upcomingMatches = [];
+    const liveMatches = [];
+    const finishedMatches = [];
+
+    matches.forEach((match) => {
+      const status = (match.status || "UPCOMING").toUpperCase();
+
+      if (status === "LIVE") {
+        liveMatches.push(match);
+      } else if (status === "FINISHED") {
+        finishedMatches.push(match);
+      } else {
+        upcomingMatches.push(match);
+      }
+    });
+
+
+function createMatchCard(match) {
+  const sport = (match.sport || "").toUpperCase();
+  const status = (match.status || "UPCOMING").toUpperCase();
+
+  const statusLabel =
+    status === "LIVE"
+      ? "LIVE"
+      : status === "FINISHED"
+        ? "MATCH FINISHED"
+        : "UPCOMING";
+
+  const matchDate = match.matchDateTime
+    ? new Date(match.matchDateTime).toLocaleString("en-IN")
+    : "";
+
+  const team1Details =
+    sport === "CRICKET" ? match.team1Overs : "";
+
+  const team2Details =
+    sport === "CRICKET" ? match.team2Overs : "";
+
+  const matchExtra =
+    sport === "CRICKET"
+      ? ""
+      : [match.matchMinute, match.matchPeriod]
+          .filter(Boolean)
+          .join(" • ");
+
+  return `
+    <div class="score-card">
+
+      <span class="sport-name">
+        ${escapeHTML(sport)}
+      </span>
+
+      <span class="match-status ${status.toLowerCase()}">
+        ${statusLabel}
+      </span>
+
+      <h3>
+        ${escapeHTML(match.team1Name)} vs ${escapeHTML(match.team2Name)}
+      </h3>
+
+      <div class="team-score-row">
+        <div class="team-score-details">
+          <strong>${escapeHTML(match.team1Name)}</strong>
+          ${
+            team1Details
+              ? `<small class="team-overs">${escapeHTML(team1Details)} overs</small>`
+              : ""
+          }
+        </div>
+        <span class="score">${escapeHTML(match.team1Score)}</span>
+      </div>
+
+      <div class="team-score-row">
+        <div class="team-score-details">
+          <strong>${escapeHTML(match.team2Name)}</strong>
+          ${
+            team2Details
+              ? `<small class="team-overs">${escapeHTML(team2Details)} overs</small>`
+              : ""
+          }
+        </div>
+        <span class="score">${escapeHTML(match.team2Score)}</span>
+      </div>
+
+      ${
+        matchExtra
+          ? `<p class="match-time">${escapeHTML(matchExtra)}</p>`
+          : ""
+      }
+
+      ${
+        matchDate
+          ? `<p class="match-time">${escapeHTML(matchDate)}</p>`
+          : ""
+      }
+
+      <div class="discussion-section" id="discussion-${match._id}">
+        <h3>Comments & Questions</h3>
+        <p>Loading comments...</p>
+      </div>
+
+    </div>
+  `;
+}
+
+
+    // Set each section's HTML only once
+    upcomingGrid.innerHTML = upcomingMatches.length
+      ? upcomingMatches.map(createMatchCard).join("")
+      : "<p>No upcoming matches available.</p>";
+
+    liveGrid.innerHTML = liveMatches.length
+      ? liveMatches.map(createMatchCard).join("")
+      : "<p>No live matches right now.</p>";
+
+    finishedGrid.innerHTML = finishedMatches.length
+      ? finishedMatches.map(createMatchCard).join("")
+      : "<p>No finished matches available.</p>";
+
+    // Load discussions only after all cards are inserted
+    await Promise.all(
+      matches.map((match) => loadDiscussions(match._id))
+    );
+
   } catch (error) {
     console.log("Error loading matches:", error);
-    matchGrid.innerHTML = "<p>Unable to load match updates.</p>";
+
+    upcomingGrid.innerHTML = "<p>Unable to load matches.</p>";
+    liveGrid.innerHTML = "";
+    finishedGrid.innerHTML = "";
   }
 }
+
 
 // SECURITY: PREVENT HTML INJECTION
 function escapeHTML(value) {
@@ -586,3 +832,37 @@ document.addEventListener("click", async function (event) {
     console.log(error);
   }
 });
+
+
+
+
+// =====================================
+// HOMEPAGE HERO TEXT
+// =====================================
+
+const HERO_TEXT_API_URL =
+  "https://sportszone-eiai.onrender.com/api/hero-text";
+
+async function loadHeroText() {
+  const line1 = document.getElementById("heroLine1");
+  const line2 = document.getElementById("heroLine2");
+  const line3 = document.getElementById("heroLine3");
+
+  if (!line1 || !line2 || !line3) return;
+
+  try {
+    const response = await fetch(HERO_TEXT_API_URL);
+    const result = await response.json();
+
+    if (!response.ok || !result.success || !result.data) return;
+
+    line1.textContent = result.data.line1;
+    line2.textContent = result.data.line2;
+    line3.textContent = result.data.line3;
+
+  } catch (error) {
+    console.log("Hero text loading error:", error);
+  }
+}
+
+loadHeroText();

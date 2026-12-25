@@ -146,7 +146,17 @@ newsList.addEventListener("click", async function (event) {
       submitBtn.textContent = "Update News";
       cancelBtn.hidden = false;
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => {
+        const titlePosition =
+          title.getBoundingClientRect().top + window.scrollY;
+
+        window.scrollTo({
+          top: titlePosition - 100,
+          behavior: "smooth",
+        });
+
+        title.focus({ preventScroll: true });
+      }, 100);
     } catch (error) {
       message.style.color = "red";
       message.textContent = error.message;
@@ -207,11 +217,41 @@ const team1Name = document.getElementById("team1Name");
 const team2Name = document.getElementById("team2Name");
 const team1Score = document.getElementById("team1Score");
 const team2Score = document.getElementById("team2Score");
-const matchTime = document.getElementById("matchTime");
-const matchStatus = document.getElementById("matchStatus");
 
+const cricketFields = document.getElementById("cricketFields");
+const footballFields = document.getElementById("footballFields");
+
+const team1Overs = document.getElementById("team1Overs");
+const team2Overs = document.getElementById("team2Overs");
+const matchMinute = document.getElementById("matchMinute");
+const matchPeriod = document.getElementById("matchPeriod");
+const matchDateTime = document.getElementById("matchDateTime");
+
+const matchStatus = document.getElementById("matchStatus");
 const matchSubmitBtn = document.getElementById("matchSubmitBtn");
 const matchCancelBtn = document.getElementById("matchCancelBtn");
+
+// Show fields according to selected sport
+function updateSportFields() {
+  cricketFields.hidden = sport.value !== "Cricket";
+  footballFields.hidden = sport.value !== "Football";
+}
+
+sport.addEventListener("change", updateSportFields);
+
+// Convert date to local datetime input format
+function toLocalDateTimeValue(dateValue) {
+  if (!dateValue) return "";
+
+  const date = new Date(dateValue);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  const offset = date.getTimezoneOffset();
+  const localDate = new Date(date.getTime() - offset * 60000);
+
+  return localDate.toISOString().slice(0, 16);
+}
 
 // Load Matches
 async function loadAdminMatches() {
@@ -228,14 +268,25 @@ async function loadAdminMatches() {
     matchList.innerHTML = result.data
       .map(
         (match) => `
-            <div class="admin-news-card">
-                <h3>${escapeHTML(match.sport)}: ${escapeHTML(match.team1Name)} vs ${escapeHTML(match.team2Name)}</h3>
-                <p>${escapeHTML(match.team1Score)} - ${escapeHTML(match.team2Score)}</p>
-                <p>${escapeHTML(match.matchTime)}</p>
-                <p>Status: ${escapeHTML(match.status)}</p>
-                <button class="match-edit-btn" data-id="${match._id}">Edit</button>
-                <button class="match-delete-btn" data-id="${match._id}">Delete</button>
-            </div>
+          <div class="admin-news-card">
+            <h3>${escapeHTML(match.sport)}: ${escapeHTML(match.team1Name)} vs ${escapeHTML(match.team2Name)}</h3>
+
+            <p>${escapeHTML(match.team1Score)} - ${escapeHTML(match.team2Score)}</p>
+
+            ${
+              match.sport === "Cricket"
+                ? `<p>Team 1 Overs: ${escapeHTML(match.team1Overs || "-")}</p>
+                   <p>Team 2 Overs: ${escapeHTML(match.team2Overs || "-")}</p>`
+                : `<p>Match Minute: ${escapeHTML(match.matchMinute || "-")}</p>
+                   <p>Match Period: ${escapeHTML(match.matchPeriod || "-")}</p>`
+            }
+
+            <p>Match Date & Time: ${match.matchDateTime ? new Date(match.matchDateTime).toLocaleString("en-IN") : "Not set"}</p>
+            <p>Status: ${escapeHTML(match.status)}</p>
+
+          <button type="button" class="match-edit-btn" data-id="${match._id}">Edit</button>
+<button type="button" class="match-delete-btn" data-id="${match._id}">Delete</button>
+          </div>
         `,
       )
       .join("");
@@ -256,7 +307,13 @@ matchForm.addEventListener("submit", async function (event) {
     team2Name: team2Name.value.trim(),
     team1Score: team1Score.value.trim(),
     team2Score: team2Score.value.trim(),
-    matchTime: matchTime.value.trim(),
+    team1Overs: sport.value === "Cricket" ? team1Overs.value.trim() : "",
+    team2Overs: sport.value === "Cricket" ? team2Overs.value.trim() : "",
+    matchMinute: sport.value === "Football" ? matchMinute.value.trim() : "",
+    matchPeriod: sport.value === "Football" ? matchPeriod.value : "",
+    matchDateTime: matchDateTime.value
+      ? new Date(matchDateTime.value).toISOString()
+      : "",
     status: matchStatus.value,
   };
 
@@ -275,7 +332,7 @@ matchForm.addEventListener("submit", async function (event) {
       : "Match added successfully!";
 
     resetMatchForm();
-    loadAdminMatches();
+    await loadAdminMatches();
   } catch (error) {
     matchMessage.style.color = "red";
     matchMessage.textContent = error.message;
@@ -289,25 +346,38 @@ matchList.addEventListener("click", async function (event) {
   if (!id) return;
 
   if (event.target.classList.contains("match-edit-btn")) {
-    const result = await apiRequest(MATCH_API_URL);
-    const match = result.data.find((item) => item._id === id);
+    try {
+      const result = await apiRequest(MATCH_API_URL);
+      const match = result.data.find((item) => item._id === id);
 
-    if (!match) return;
+      if (!match) return;
 
-    matchId.value = match._id;
-    sport.value = match.sport;
-    team1Name.value = match.team1Name;
-    team2Name.value = match.team2Name;
-    team1Score.value = match.team1Score;
-    team2Score.value = match.team2Score;
-    matchTime.value = match.matchTime;
-    matchStatus.value = match.status;
+      matchId.value = match._id;
+      sport.value = match.sport;
+      updateSportFields();
 
-    document.getElementById("matchFormTitle").textContent = "Edit Match";
-    matchSubmitBtn.textContent = "Update Match";
-    matchCancelBtn.hidden = false;
+      team1Name.value = match.team1Name;
+      team2Name.value = match.team2Name;
+      team1Score.value = match.team1Score;
+      team2Score.value = match.team2Score;
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+      team1Overs.value = match.team1Overs || "";
+      team2Overs.value = match.team2Overs || "";
+      matchMinute.value = match.matchMinute || "";
+      matchPeriod.value = match.matchPeriod || "";
+
+      matchDateTime.value = toLocalDateTimeValue(match.matchDateTime);
+      matchStatus.value = match.status;
+
+      document.getElementById("matchFormTitle").textContent = "Edit Match";
+      matchSubmitBtn.textContent = "Update Match";
+      matchCancelBtn.hidden = false;
+
+      matchForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      matchMessage.style.color = "red";
+      matchMessage.textContent = error.message;
+    }
   }
 
   if (event.target.classList.contains("match-delete-btn")) {
@@ -320,7 +390,7 @@ matchList.addEventListener("click", async function (event) {
 
       matchMessage.style.color = "green";
       matchMessage.textContent = "Match deleted successfully!";
-      loadAdminMatches();
+      await loadAdminMatches();
     } catch (error) {
       matchMessage.style.color = "red";
       matchMessage.textContent = error.message;
@@ -332,6 +402,9 @@ matchList.addEventListener("click", async function (event) {
 function resetMatchForm() {
   matchForm.reset();
   matchId.value = "";
+
+  updateSportFields();
+
   document.getElementById("matchFormTitle").textContent = "Add New Match";
   matchSubmitBtn.textContent = "Add Match";
   matchCancelBtn.hidden = true;
@@ -340,6 +413,7 @@ function resetMatchForm() {
 matchCancelBtn.addEventListener("click", resetMatchForm);
 
 // Initial Match Load
+updateSportFields();
 loadAdminMatches();
 
 // DISCUSSION MANAGEMENT
@@ -367,7 +441,8 @@ async function loadAdminDiscussions() {
           (comment) => `
                 <div class="admin-news-card">
                     <h3>${escapeHTML(comment.name)}</h3>
-                    <p><strong>Match:</strong> ${escapeHTML(comment.matchId?.team1Name || "")} vs ${escapeHTML(comment.matchId?.team2Name || "")}</p>
+                   <p><strong>Sport:</strong> ${escapeHTML(comment.matchId?.sport || "Unknown")}</p>
+<p><strong>Match:</strong> ${escapeHTML(comment.matchId?.team1Name || "")} vs ${escapeHTML(comment.matchId?.team2Name || "")}</p>
                     <p><strong>Comment:</strong> ${escapeHTML(comment.comment)}</p>
                     <p><strong>Admin Reply:</strong> ${escapeHTML(comment.adminReply || "Not replied yet")}</p>
 
@@ -394,9 +469,9 @@ async function loadAdminDiscussions() {
           (question) => `
                 <div class="admin-news-card">
                     <h3>${escapeHTML(question.name)}</h3>
-                    <p><strong>Match:</strong> ${escapeHTML(question.matchId?.team1Name || "")} vs ${escapeHTML(question.matchId?.team2Name || "")}</p>
-                    <p><strong>Question:</strong> ${escapeHTML(question.question)}</p>
-
+                   <p><strong>Sport:</strong> ${escapeHTML(question.matchId?.sport || "Unknown")}</p>
+              <p><strong>Match:</strong> ${escapeHTML(question.matchId?.team1Name || "")} vs ${escapeHTML(question.matchId?.team2Name || "")}</p>
+                  <p><strong>Question:</strong> ${escapeHTML(question.question)}</p>
                     <div>
                         ${(question.answers || [])
                           .map(
@@ -406,18 +481,13 @@ async function loadAdminDiscussions() {
                           )
                           .join("")}
                     </div>
-
                     <form class="admin-answer-form" data-id="${question._id}">
                         <textarea name="answer" placeholder="Write your answer..." required></textarea>
                         <button type="submit">Send Answer</button>
-
                         <button type="button" class="question-delete-btn" data-id="${question._id}">
-    Delete Question
-</button>
-                        
+                       Delete Question</button>
                     </form>
-                </div>
-            `,
+                </div> `,
         )
         .join("");
     }
@@ -426,7 +496,6 @@ async function loadAdminDiscussions() {
     adminQuestions.textContent = error.message;
   }
 }
-
 // Reply to comment / Answer question / Delete comment
 document.addEventListener("submit", async function (event) {
   if (
@@ -535,21 +604,16 @@ async function loadAdminCategories() {
                 <div class="admin-news-card">
                     <h3>${escapeHTML(item.name)}</h3>
                     <button type="button" class="category-edit-btn" data-id="${item._id}">
-                        Edit
-                    </button>
+                        Edit  </button>
                     <button type="button" class="category-delete-btn" data-id="${item._id}">
-                        Delete
-                    </button>
+                        Delete </button>
                 </div>
             `,
         )
         .join("");
     }
-
     const selectedCategory = category.value;
-
     category.innerHTML = '<option value="">Select Category</option>';
-
     categories.forEach((item) => {
       const option = document.createElement("option");
       option.value = item.name;
@@ -579,12 +643,10 @@ categoryForm.addEventListener("submit", async function (event) {
       method: id ? "PUT" : "POST",
       body: JSON.stringify({ name }),
     });
-
     categoryMessage.style.color = "green";
     categoryMessage.textContent = id
       ? "Category updated successfully!"
       : "Category added successfully!";
-
     resetCategoryForm();
     await loadAdminCategories();
     await loadAdminNews();
@@ -791,3 +853,58 @@ adminPollList.addEventListener("click", async function (event) {
 
 // Initial Poll Load
 loadAdminPolls();
+
+// =====================================
+// HERO TEXT MANAGEMENT
+// =====================================
+
+const HERO_TEXT_API_URL = "https://sportszone-eiai.onrender.com/api/hero-text";
+
+const heroTextForm = document.getElementById("heroTextForm");
+const heroAdminLine1 = document.getElementById("heroAdminLine1");
+const heroAdminLine2 = document.getElementById("heroAdminLine2");
+const heroAdminLine3 = document.getElementById("heroAdminLine3");
+const heroTextMessage = document.getElementById("heroTextMessage");
+
+// Load existing Hero Text
+async function loadHeroText() {
+  try {
+    const result = await apiRequest(HERO_TEXT_API_URL);
+
+    heroAdminLine1.value = result.data.line1;
+    heroAdminLine2.value = result.data.line2;
+    heroAdminLine3.value = result.data.line3;
+  } catch (error) {
+    heroTextMessage.style.color = "red";
+    heroTextMessage.textContent = error.message;
+  }
+}
+
+// Save Hero Text
+heroTextForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const heroData = {
+    line1: heroAdminLine1.value.trim(),
+    line2: heroAdminLine2.value.trim(),
+    line3: heroAdminLine3.value.trim(),
+  };
+
+  try {
+    const result = await apiRequest(HERO_TEXT_API_URL, {
+      method: "PUT",
+      body: JSON.stringify(heroData),
+    });
+
+    heroTextMessage.style.color = "green";
+    heroTextMessage.textContent =
+      result.message || "Hero text updated successfully!";
+  } catch (error) {
+    heroTextMessage.style.color = "red";
+    heroTextMessage.textContent = error.message;
+  }
+});
+
+// Initial Hero Text Load
+loadHeroText();
+

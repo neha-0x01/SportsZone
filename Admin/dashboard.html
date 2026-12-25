@@ -16,9 +16,43 @@
     </header>
 
     <main class="dashboard-container">
-      <section class="welcome-section">
-        <h2>Welcome to Admin Dashboard</h2>
-        <p>Manage your sports news from one place.</p>
+      <!-- HERO TEXT MANAGEMENT -->
+      <section class="news-form-section" id="heroTextManagement">
+        <h2>Homepage Hero Text Management</h2>
+        <p>Edit the main headline displayed on your website homepage.</p>
+
+        <form id="heroTextForm">
+          <label for="heroAdminLine1">Hero Line 1</label>
+          <input
+            type="text"
+            id="heroAdminLine1"
+            value="EVERY GAME."
+            maxlength="60"
+            required
+          />
+
+          <label for="heroAdminLine2">Hero Line 2</label>
+          <input
+            type="text"
+            id="heroAdminLine2"
+            value="EVERY MOMENT."
+            maxlength="60"
+            required
+          />
+
+          <label for="heroAdminLine3">Hero Line 3</label>
+          <input
+            type="text"
+            id="heroAdminLine3"
+            value="EVERY STORY."
+            maxlength="60"
+            required
+          />
+
+          <button type="submit" id="heroTextSaveBtn">Save Hero Text</button>
+        </form>
+
+        <p id="heroTextMessage"></p>
       </section>
 
       <!-- SPORTS CATEGORIES MANAGEMENT -->
@@ -124,13 +158,39 @@
           <label for="team2Score">Team 2 Score</label>
           <input type="text" id="team2Score" placeholder="145/6" required />
 
-          <label for="matchTime">Overs / Match Time</label>
-          <input type="text" id="matchTime" placeholder="18.2 overs / 75 min" />
+          <!-- CRICKET DETAILS -->
+          <div id="cricketFields" hidden>
+            <label for="team1Overs">Team 1 Overs</label>
+            <input type="text" id="team1Overs" placeholder="18.2 overs" />
+
+            <label for="team2Overs">Team 2 Overs</label>
+            <input type="text" id="team2Overs" placeholder="20 overs" />
+          </div>
+
+          <!-- FOOTBALL DETAILS -->
+          <div id="footballFields" hidden>
+            <label for="matchMinute">Match Minute</label>
+            <input type="text" id="matchMinute" placeholder="75'" />
+
+            <label for="matchPeriod">Match Period</label>
+            <select id="matchPeriod">
+              <option value="">Select Match Period</option>
+              <option value="First Half">First Half</option>
+              <option value="Half Time">Half Time</option>
+              <option value="Second Half">Second Half</option>
+              <option value="Extra Time">Extra Time</option>
+              <option value="Penalties">Penalties</option>
+              <option value="Full Time">Full Time</option>
+            </select>
+          </div>
+
+          <label for="matchDateTime">Match Date & Time</label>
+          <input type="datetime-local" id="matchDateTime" required />
 
           <label for="matchStatus">Match Status</label>
           <select id="matchStatus" required>
-            <option value="LIVE">LIVE</option>
             <option value="UPCOMING">UPCOMING</option>
+            <option value="LIVE">LIVE</option>
             <option value="FINISHED">FINISHED</option>
           </select>
 

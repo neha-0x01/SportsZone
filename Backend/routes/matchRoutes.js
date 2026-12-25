@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -30,6 +31,11 @@ router.post("/", authMiddleware, async (req, res) => {
       team2Name,
       team1Score,
       team2Score,
+      team1Overs,
+      team2Overs,
+      matchMinute,
+      matchPeriod,
+      matchDateTime,
       matchTime,
       status,
     } = req.body;
@@ -40,6 +46,11 @@ router.post("/", authMiddleware, async (req, res) => {
       team2Name,
       team1Score,
       team2Score,
+      team1Overs,
+      team2Overs,
+      matchMinute,
+      matchPeriod,
+      matchDateTime,
       matchTime,
       status,
     });
@@ -62,9 +73,32 @@ router.post("/", authMiddleware, async (req, res) => {
 // Update match (Admin only)
 router.put("/:id", authMiddleware, async (req, res) => {
   try {
+    const allowedFields = [
+      "sport",
+      "team1Name",
+      "team2Name",
+      "team1Score",
+      "team2Score",
+      "team1Overs",
+      "team2Overs",
+      "matchMinute",
+      "matchPeriod",
+      "matchDateTime",
+      "matchTime",
+      "status",
+    ];
+
+    const updateData = {};
+
+    allowedFields.forEach((field) => {
+      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+        updateData[field] = req.body[field];
+      }
+    });
+
     const updatedMatch = await Match.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       { new: true, runValidators: true },
     );
 

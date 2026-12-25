@@ -25,14 +25,21 @@
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
-      <button
-        type="button"
-        id="searchBtn"
-        class="search-btn"
-        aria-label="Search"
-      >
-        &#128269;
-      </button>
+<div class="header-search">
+  <input
+    type="search"
+    id="searchInput"
+    placeholder="Search"
+    aria-label="Search sports news"
+  />
+
+  <button
+    type="button"
+    id="searchBtn"
+    class="search-icon"
+    aria-label="Search"
+  ></button>
+</div>
     </header>
 
     <!-- BREAKING NEWS -->
@@ -49,10 +56,10 @@
         <span class="hero-tag">THE WORLD OF SPORTS</span>
 
         <h1>
-          EVERY GAME.<br />
-          EVERY MOMENT.<br />
-          <span>EVERY STORY.</span>
-        </h1>
+  <span id="heroLine1" class="hero-editable-line">EVERY GAME.</span><br />
+  <span id="heroLine2" class="hero-editable-line">EVERY MOMENT.</span><br />
+  <span id="heroLine3" class="hero-editable-line hero-highlight">EVERY STORY.</span>
+</h1>
 
         <p>
           Stay ahead with the latest sports news, match updates, live scores and
@@ -106,11 +113,8 @@
       </div>
 
       <div class="sports-grid">
-        <a href="#cricket" class="sport-category">
-          <span class="sport-icon">&#127951;</span>
-          <h3>Cricket</h3>
-          <p>Scores, news & updates</p>
-        </a>
+          <p>Loading sports categories...</p>
+        </div>
 
         <a href="#news" class="sport-category">
           <span class="sport-icon">&#9917;</span>
@@ -132,20 +136,42 @@
       </div>
     </section>
 
-    <!-- MATCH CENTRE -->
-    <section class="matches-section" id="cricket">
-      <div class="section-heading">
-        <div>
-          <span class="section-kicker">FOLLOW THE ACTION</span>
-          <h2>MATCH CENTRE</h2>
-        </div>
-        <span class="section-label">LIVE & RECENT UPDATES</span>
-      </div>
 
-      <div class="score-grid" id="matchGrid">
-        <p>Loading match updates...</p>
-      </div>
-    </section>
+<!-- MATCH CENTRE -->
+<section class="matches-section" id="cricket">
+  <div class="section-heading">
+    <div>
+      <span class="section-kicker">FOLLOW THE ACTION</span>
+      <h2>MATCH CENTRE</h2>
+    </div>
+    <span class="section-label">LIVE & RECENT UPDATES</span>
+  </div>
+
+  <!-- UPCOMING MATCHES -->
+  <div class="match-category">
+    <h3>UPCOMING MATCHES</h3>
+    <div class="score-grid" id="upcomingMatchGrid">
+      <p>Loading upcoming matches...</p>
+    </div>
+  </div>
+
+  <!-- LIVE MATCHES -->
+  <div class="match-category">
+    <h3>LIVE MATCHES</h3>
+    <div class="score-grid" id="liveMatchGrid">
+      <p>Loading live scores...</p>
+    </div>
+  </div>
+
+  <!-- FINISHED MATCHES -->
+  <div class="match-category">
+    <h3>FINISHED MATCHES</h3>
+    <div class="score-grid" id="finishedMatchGrid">
+      <p>Loading finished matches...</p>
+    </div>
+  </div>
+</section>
+
 
     <!-- LATEST NEWS -->
     <section class="news-section" id="news">
@@ -157,12 +183,10 @@
         <span class="section-label">LATEST UPDATES</span>
       </div>
 
-      <div class="news-filters">
-        <button class="filter-btn active" data-category="all">All</button>
-        <button class="filter-btn" data-category="cricket">Cricket</button>
-        <button class="filter-btn" data-category="football">Football</button>
-        <button class="filter-btn" data-category="tennis">Tennis</button>
-      </div>
+     <div class="news-filters">
+  <button class="filter-btn active" data-category="all">All</button>
+</div>
+
 
       <div class="news-grid" id="newsGrid">
         <p>Loading latest news...</p>
@@ -199,26 +223,61 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="footer" id="contact">
-      <div class="footer-content">
-        <div>
-          <div class="logo">SPORTS<span>ZONE</span></div>
-          <p>Your game. Your passion. Your SportsZone.</p>
-        </div>
 
-        <div class="footer-links">
-          <a href="index.html">Home</a>
-          <a href="#news">News</a>
-          <a href="#cricket">Matches</a>
-          <a href="#about">About</a>
-        </div>
-      </div>
+<!-- PREMIUM FOOTER -->
+<footer class="footer" id="contact">
 
-      <div class="footer-bottom">
-        <p>© 2026 SportsZone. All Rights Reserved.</p>
-      </div>
-    </footer>
+  <div class="footer-content">
 
+    <!-- BRAND -->
+    <div class="footer-brand">
+      <div class="logo">SPORTS<span>ZONE</span></div>
+      <p>
+        Your game. Your passion. Your SportsZone.
+        Stay connected with every moment of sports.
+      </p>
+    </div>
+
+    <!-- QUICK LINKS -->
+    <div class="footer-column">
+      <h3>QUICK LINKS</h3>
+      <a href="index.html">Home</a>
+      <a href="#news">Latest News</a>
+      <a href="#cricket">Match Centre</a>
+      <a href="#about">About Us</a>
+    </div>
+
+    <!-- SPORTS -->
+    <div class="footer-column">
+      <h3>OUR SPORTS</h3>
+      <a href="#cricket">Cricket</a>
+      <a href="#football">Football</a>
+      <a href="#news">Basketball</a>
+      <a href="#news">Tennis</a>
+    </div>
+
+    <!-- SOCIAL MEDIA -->
+    <div class="footer-column footer-social">
+      <h3>FOLLOW US</h3>
+      <p>Connect with SportsZone on social media.</p>
+
+
+      <div class="social-links">
+  <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+  <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+  <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube</a>
+  <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  <a href="https://x.com/" target="_blank" rel="noopener noreferrer">X (Twitter)</a>
+</div>
+    </div>
+
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 SportsZone. All Rights Reserved.</p>
+    <p>Made for the love of sports.</p>
+  </div>
+
+</footer>
     <script src="script.js"></script>
   </body>
 </html>
