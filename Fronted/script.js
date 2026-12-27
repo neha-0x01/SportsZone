@@ -54,16 +54,30 @@ function runSearch() {
   });
 }
 
-searchInput.addEventListener("input", filterNews);
+if (searchInput && searchBtn) {
+  searchInput.addEventListener("input", filterNews);
 
-searchInput.addEventListener("keydown", function (event) {
-  if (event.key === "Enter") {
-    runSearch();
-  }
-});
+  searchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      runSearch();
+    }
+  });
 
-searchBtn.addEventListener("click", runSearch);
+  searchBtn.addEventListener("click", runSearch);
+}
 
+
+// if (searchInput && searchBtn) {
+//   searchInput.addEventListener("input", filterNews);
+
+//   searchInput.addEventListener("keydown", function (event) {
+//     if (event.key === "Enter") {
+//       runSearch();
+//     }
+//   });
+
+//   searchBtn.addEventListener("click", runSearch);
+// }
 
 // 3. CATEGORY FILTER
 
