@@ -2416,7 +2416,7 @@ footer a:hover,
 }
 
 /* MOBILE */
-@media (max-width: 600px) {
+/* @media (max-width: 600px) {
   .header {
     gap: 6px;
   }
@@ -2439,7 +2439,10 @@ footer a:hover,
   .navbar {
     gap: 6px;
   }
-}
+} */
+
+
+
 
 
 .header-search .search-icon {
@@ -3307,13 +3310,6 @@ footer a:hover,
 
 
 
-
-
-/* naya coe  */
-
-
-
-
 /* =========================================
    SPORTZONE - PREMIUM MATCH CENTRE
 ========================================= */
@@ -3705,4 +3701,120 @@ footer a:hover,
 #heroLine3 {
   color: #ed4038 !important;
 }
+
+
+
+
+@media (max-width: 700px) {
+  body:has(.news-detail-container) .header {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 3% !important;
+  }
+
+  body:has(.news-detail-container) .header .logo {
+    font-size: 17px !important;
+    flex-shrink: 0;
+  }
+
+  body:has(.news-detail-container) .header .navbar {
+    order: 0 !important;
+    width: auto !important;
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  body:has(.news-detail-container) .header .navbar a {
+    font-size: 9px !important;
+    white-space: nowrap !important;
+  }
+
+  body:has(.news-detail-container) .header > .hero-btn {
+    font-size: 8px !important;
+    min-height: 32px !important;
+    padding: 0 7px !important;
+    flex-shrink: 0;
+    white-space: nowrap !important;
+  }
+}
+
+/* =====================================
+   MOBILE HEADER - FINAL RESPONSIVE FIX
+===================================== */
+
+@media (max-width: 600px) {
+
+  .header {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 10px 3% !important;
+  }
+
+  /* LOGO LEFT */
+  .header .logo {
+    font-size: 15px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* NAVIGATION CENTER */
+  .header .navbar {
+    display: flex !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    margin: 0 2px !important;
+    overflow: visible !important;
+  }
+
+  .header .navbar a {
+    font-size: 8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* SEARCH RIGHT */
+  .header .header-search {
+    position: relative !important;
+    width: 100px !important;
+    min-width: 90px !important;
+    max-width: 100px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .header .header-search input {
+    width: 100% !important;
+    height: 32px !important;
+    padding: 0 25px 0 8px !important;
+    font-size: 10px !important;
+    border-radius: 6px !important;
+  }
+
+  .header .header-search input::placeholder {
+    font-size: 9px !important;
+  }
+
+  .header .header-search .search-icon {
+    right: 9px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+  }
+}
+
 
